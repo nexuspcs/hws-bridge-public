@@ -54,8 +54,8 @@ jobs:
           -Ifirmware tests/fuzz_listen.cpp -o fuzz
       - run: ./fuzz -max_total_time=60 -max_len=2000 -print_final_stats=1
 
-  end-to-end:
-    name: The whole firmware, with a pretend heater
+  page:
+    name: The dashboard, in Chrome and Safari's engine
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -65,7 +65,58 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - run: pip install -r requirements.txt
+      - run: pip install -r dashboard/requirements.txt -r requirements-dev.txt
+      - run: python3 tests/test_history.py
+      - run: playwright install --with-deps chromium webkit
+      - run: python3 tests/test_page.py
+
+  container:
+    name: The dashboard, the way the README starts it
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: dashboard
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: echo HWS_DEMO=1 > .env
+      - run: docker compose up -d --build
+      - name: Does it start, and not as root?
+        run: |
+          timeout 90 sh -c 'until curl -fsS http://127.0.0.1:8095/healthz | grep true,.demo; do sleep 2; done'
+          test "$(docker compose exec -T hws-dash id -u)" = 1000
+      - name: Is the history still there after a copy and a new container?
+        run: |
+          docker compose stop
+          docker compose cp hws-dash:/data/hws-demo.db copy.db
+          docker compose down
+          docker compose up -d
+          timeout 60 sh -c 'until curl -fsS http://127.0.0.1:8095/healthz | grep true,.demo; do sleep 2; done'
+          curl -fsS http://127.0.0.1:8095/api/export.csv -o now.csv
+          python3 - <<'END'
+          import sqlite3
+          copied = sqlite3.connect("copy.db").execute("SELECT COUNT(*) FROM readings").fetchone()[0]
+          now = sum(1 for _ in open("now.csv")) - 1
+          print(copied, "readings in the copy,", now, "in the new container")
+          assert 40000 < copied <= now < copied + 100
+          END
+      - if: always()
+        run: docker compose logs
+
+  end-to-end:
+    name: Heater, firmware and dashboard together
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt -r dashboard/requirements.txt
       - run: python3 tests/end_to_end.py
 
   firmware:

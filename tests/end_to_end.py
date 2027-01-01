@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
-"""The real listening firmware, built for a computer, on a pretend serial line with a pretend heater at the other end.
+"""The whole chain on one computer: a pretend heater, the real listening firmware and the real dashboard.
 
-Only the pins, the Wi-Fi and the encryption are different from what goes on the ESP32. The test connects the way Home
-Assistant does and checks every reading, and that the firmware never says a word to the heater.
+The firmware is built for this computer instead of the ESP32. Only the pins and the Wi-Fi are different from what goes on
+the board. Every reading is checked twice: the way Home Assistant would read it, and in the dashboard. And the firmware must
+never say a word to the heater.
 
-  pip install -r requirements.txt
-  python3 tests/end_to_end.py        a few minutes, nearly all of it building
+  pip install -r requirements.txt -r dashboard/requirements.txt
+  python3 tests/end_to_end.py        a few minutes, most of it building
 
 Linux or macOS.
 """
 
 import asyncio
+import base64
+import json
 import os
 import pathlib
 import re
@@ -21,13 +24,15 @@ import tempfile
 import threading
 import time
 import tty
+import urllib.request
 
-import aioesphomeapi
+from aioesphomeapi import ZERO_NOISE_PSK, APIClient, APIConnectionError
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 WORK = pathlib.Path(tempfile.mkdtemp(prefix="hws-bridge-"))
-LINE = pathlib.Path(f"/tmp/hws-bridge-line-{os.getpid()}")        # ESPHome wants it one folder deep
-PORT = 16053
+LINE = pathlib.Path(f"/tmp/hws-bridge-line-{os.getpid()}")  # ESPHome wants it one folder deep
+API, WEB = 16053, 18096
+KEY = base64.b64encode(os.urandom(32)).decode()
 
 # Takes the place of firmware/hws-bridge.yaml, which is all about the ESP32 and the Wi-Fi.
 COMPUTER = f"""
@@ -36,7 +41,9 @@ esphome:
   friendly_name: HWS bridge
 host:
 api:
-  port: {PORT}
+  port: {API}
+  encryption:
+    key: {KEY}
 logger:
 """
 
@@ -92,105 +99,206 @@ class Heater(threading.Thread):
             return b""
 
 
-def build():
+def build(name, computer):
+    here = WORK / name
+    here.mkdir()
     for header in (ROOT / "firmware").glob("*.h"):
-        shutil.copy(header, WORK)
-    (WORK / "hws-bridge.yaml").write_text(COMPUTER)
+        shutil.copy(header, here)
+    (here / "hws-bridge.yaml").write_text(computer)
     text = (ROOT / "firmware/hws-bridge-listen.yaml").read_text()
     for what, instead in (
         (r"  rx_pin: GPIO20.*\n", f"  port: {LINE}\n"),
-        (r"  - platform: gpio\n    id: rs485_dir\n    pin: GPIO10.*\n",
-         "  - platform: template\n    id: rs485_dir\n    type: binary\n    write_action: []\n"),
+        (
+            r"  - platform: gpio\n    id: rs485_dir\n    pin: GPIO10.*\n",
+            "  - platform: template\n    id: rs485_dir\n    type: binary\n    write_action: []\n",
+        ),
     ):
         text, times = re.subn(what, instead, text)
         assert times == 1, f"{what!r} is in the listening firmware {times} times"
-    (WORK / "listen.yaml").write_text(text)
-    print("building", flush=True)
-    done = subprocess.run(["esphome", "compile", "listen.yaml"], cwd=WORK, capture_output=True, text=True)
+    (here / "listen.yaml").write_text(text)
+    print(f"building the one {name}", flush=True)
+    done = subprocess.run(["esphome", "compile", "listen.yaml"], cwd=here, capture_output=True, text=True)
     if done.returncode:
         sys.exit(done.stdout[-4000:] + done.stderr[-4000:])
-    return next(p for p in WORK.rglob("program") if p.is_file())
+    return next(p for p in here.rglob("program") if p.is_file())
 
 
-class Board:
-    """What Home Assistant would show."""
+class Running:
+    """The firmware and the dashboard."""
 
     def __init__(self):
-        self.shows, self.names, self.failed = {}, {}, 0
-        self.client = aioesphomeapi.APIClient("127.0.0.1", PORT, None)
+        self.processes = {}
 
-    async def connect(self):
-        for _ in range(40):
-            try:
-                await self.client.connect(login=True)
-                break
-            except aioesphomeapi.APIConnectionError:
-                await asyncio.sleep(0.5)
-        self.names = {e.key: e.name for e in (await self.client.list_entities_services())[0]}
-        self.client.subscribe_states(self.update)
+    def start(self, name, *command, **more):
+        log = (WORK / f"{name}.txt").open("a")
+        self.processes[name] = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT, **more)
+
+    def stop(self, name):
+        process = self.processes.pop(name)
+        process.kill()
+        process.wait()
+
+    def firmware(self, program):
+        self.start("firmware", program, env=os.environ | {"HOME": str(WORK)})  # that's where it keeps a key it's given
+
+    def dashboard(self, key):
+        settings = {"HWS_HOST": "127.0.0.1", "HWS_PORT": str(API), "HWS_API_KEY": key, "HWS_DEMO": ""}
+        command = f"-m uvicorn hwsdash.main:app --port {WEB} --log-level warning".split()
+        env = os.environ | settings | {"HWS_DATA_DIR": str(WORK / "data")}
+        self.start("dashboard", sys.executable, *command, cwd=ROOT / "dashboard", env=env)
+
+
+def ask(path):
+    with urllib.request.urlopen(f"http://127.0.0.1:{WEB}{path}", timeout=5) as r:
+        return json.loads(r.read())
+
+
+def page():
+    """What the dashboard shows, by name. Nothing while it's still starting."""
+    try:
+        return {e["name"]: e["state"] for e in ask("/api/state")["entities"]}
+    except OSError:
+        return {}
+
+
+def link():
+    try:
+        return ask("/api/state")["link"]
+    except OSError:
+        return {"connected": None, "error": None}
+
+
+async def client(key):
+    """The way Home Assistant connects."""
+    for _ in range(40):
+        client = APIClient("127.0.0.1", API, None, noise_psk=key)
+        try:
+            await client.connect(login=True)
+            return client
+        except APIConnectionError:
+            await asyncio.sleep(0.5)
+    sys.exit("the firmware doesn't answer")
+
+
+class Test:
+    def __init__(self):
+        self.shows, self.names, self.failed = {}, {}, 0
+
+    async def watch(self, client):
+        self.names = {e.key: e.name for e in (await client.list_entities_services())[0]}
+        client.subscribe_states(self.update)
 
     def update(self, state):
         if state.key in self.names:
             self.shows[self.names[state.key]] = None if getattr(state, "missing_state", False) else state.state
 
+    def say(self, ok, what, more=""):
+        self.failed += not ok
+        print(f"  {'ok  ' if ok else 'FAIL'}  {what}{'' if ok else more}", flush=True)
+
     async def check(self, what, seconds=45, **expected):
         expected = {name.replace("_", " "): value for name, value in expected.items()}
 
-        def right(name, value):
-            now = self.shows.get(name)
-            return str(now).startswith(value) if isinstance(value, str) else now == value
+        def wrong():
+            out = {}
+            for who, shows in (("Home Assistant", self.shows), ("the dashboard", page())):
+                for name, value in expected.items():
+                    now = shows.get(name)
+                    if not (str(now).startswith(value) if isinstance(value, str) else now == value):
+                        out[f"{name} in {who}"] = now
+            return out
 
         end = time.monotonic() + seconds
-        while time.monotonic() < end and not all(right(*e) for e in expected.items()):
-            await asyncio.sleep(0.2)
-        wrong = {name: self.shows.get(name) for name, value in expected.items() if not right(name, value)}
-        self.failed += bool(wrong)
-        print(f"  {'FAIL' if wrong else 'ok  '}  {what}" + (f": it shows {wrong}" if wrong else ""), flush=True)
+        while (left := wrong()) and time.monotonic() < end:
+            await asyncio.sleep(0.3)
+        self.say(not left, what, f": {left}")
+
+    async def until(self, what, seconds, test):
+        end = time.monotonic() + seconds
+        while not (ok := test()) and time.monotonic() < end:
+            await asyncio.sleep(0.5)
+        self.say(ok, what)
 
 
-async def test(heater):
-    board = Board()
-    await board.connect()
-    await board.check(
-        "every reading arrives",
-        Tank_top=58.5, Tank_bottom=55.0, Setpoint=60.0, Outside_air=24.0, Power=True, Compressor=False, Booster=False,
-        Mode="Eco", Fault="None", Heater_timer_1="06:15 to 09:45, on", Heater_timer_2="22:00 to 23:30, off",
+async def run(t, heater, running, with_key, without):
+    running.firmware(with_key)
+    running.dashboard(KEY)
+    home_assistant = await client(KEY)
+    await t.watch(home_assistant)
+    await t.check(
+        "every reading arrives, in Home Assistant's way and in the dashboard",
+        Tank_top=58.5,
+        Tank_bottom=55.0,
+        Setpoint=60.0,
+        Outside_air=24.0,
+        Power=True,
+        Compressor=False,
+        Booster=False,
+        Mode="Eco",
+        Fault="None",
+        Heater_timer_1="06:15 to 09:45, on",
+        Heater_timer_2="22:00 to 23:30, off",
         Heater_bus="Good: ",
     )
     heater.numbers |= {2020: raw(41), 2021: raw(50), 2050: 1 << 8}
-    await board.check("somebody has a shower, the heat pump starts", Tank_bottom=41.0, Tank_top=50.0, Compressor=True)
+    await t.check("somebody has a shower, the heat pump starts", Tank_bottom=41.0, Tank_top=50.0, Compressor=True)
     heater.numbers |= {2050: 1 << 9, 2085: 1 << 8}
-    await board.check("the booster, and a fault", Booster=True, Compressor=False, Fault="E01 high pressure")
+    await t.check("the booster, and a fault", Booster=True, Compressor=False, Fault="E01 high pressure")
     heater.numbers |= {1011: 0, 2050: 0, 2085: 0}
-    await board.check("switched off at its own buttons", Power=False, Booster=False, Fault="None")
+    await t.check("switched off at its own buttons", Power=False, Booster=False, Fault="None")
     heater.does = "mumbles"
-    await board.check("nothing but rubbish on the line", Heater_bus="Garbled")
+    await t.check("nothing but rubbish on the line", Heater_bus="Garbled")
     heater.does = "nothing"
-    await board.check("the line goes quiet", Heater_bus="Quiet")
+    await t.check("the line goes quiet", Heater_bus="Quiet")
     heater.does = "talks"
-    await board.check("and it's back", Heater_bus="Good: ", Power=False, Tank_top=50.0)
+    await t.check("and it's back", Heater_bus="Good: ", Power=False, Tank_top=50.0)
+
+    now = int(time.time())
+    history = ask(f"/api/history?start={now - 900}&end={now}")
+    runs = {name: len(history["on"][name]) for name in ("compressor", "booster")}
+    t.say(
+        runs == {"compressor": 1, "booster": 1} and history["series"]["tank_top"],
+        "the heat pump and the booster are in the history, once each",
+        f": {runs}",
+    )
     told = heater.was_told()
-    board.failed += bool(told)
-    print(f"  FAIL  it told the heater {told.hex()}" if told else "  ok    it never said a word to the heater")
-    await board.client.disconnect()
-    return board.failed
+    t.say(not told, "the firmware never said a word to the heater", f": {told.hex()}")
+
+    await home_assistant.disconnect()
+    running.stop("firmware")
+    await t.until("the board loses its power: the dashboard notices", 60, lambda: link()["connected"] is False)
+    running.firmware(with_key)
+    await t.until("it comes back: so does the dashboard", 60, lambda: link()["connected"])
+
+    running.stop("firmware")
+    running.stop("dashboard")
+    running.firmware(without)
+    running.dashboard("")
+    await t.until(
+        "a board without a key, like the ready-made one", 60, lambda: link()["connected"] and page()["Power"] is False
+    )
+    home_assistant = await client(ZERO_NOISE_PSK)
+    await home_assistant.noise_encryption_set_key(KEY.encode())
+    await t.until(
+        "Home Assistant gives it a key: the page says so", 60, lambda: "wants a key" in (link()["error"] or "")
+    )
 
 
 def main():
-    program = build()
-    heater = Heater()
+    with_key = build("with a key", COMPUTER)
+    without = build("without", COMPUTER.replace(f"    key: {KEY}\n", ""))
+    heater, test, running = Heater(), Test(), Running()
     heater.start()
-    with (WORK / "log.txt").open("w") as log:
-        firmware = subprocess.Popen([program], stdout=log, stderr=log)
-        try:
-            failed = asyncio.run(test(heater))
-        finally:
-            firmware.terminate()
-            firmware.wait()
-            LINE.unlink()
-    if failed:
-        print((WORK / "log.txt").read_text()[-3000:])
-        sys.exit(f"{failed} failed. Everything is still in {WORK}")
+    try:
+        asyncio.run(run(test, heater, running, with_key, without))
+    finally:
+        for name in list(running.processes):
+            running.stop(name)
+        LINE.unlink()
+    if test.failed:
+        for name in ("firmware", "dashboard"):
+            print(f"--- {name}\n" + (WORK / f"{name}.txt").read_text()[-3000:])
+        sys.exit(f"{test.failed} failed. Everything is still in {WORK}")
     shutil.rmtree(WORK)
     print("all passed")
 
