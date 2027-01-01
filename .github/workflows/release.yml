@@ -1,0 +1,81 @@
+# Push a tag like v0.2.0 and this runs every test, builds the ready-made firmware and prepares a draft release with it.
+# A person looks at the draft, tries the file on a real board and presses Publish.
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions: {}
+
+jobs:
+  lint:
+    uses: ./.github/workflows/lint.yml
+    permissions:
+      contents: read
+
+  ci:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  build:
+    name: Build the ready-made file
+    needs: [lint, ci]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The version, and what's new in it
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          mkdir release
+          tests/release_notes.sh "$version" > release/notes.md
+          cat release/notes.md
+      - id: firmware
+        uses: ./.github/actions/firmware
+        with:
+          file: hws-bridge-ready-made
+          version: ${{ env.VERSION }}
+      - name: No password may be in it, not even a made-up one
+        env:
+          BIN: ${{ steps.firmware.outputs.bin }}
+        run: |
+          sed -n 's/^[a-z_]*: "\(.*\)"$/\1/p' firmware/secrets.yaml > words
+          test "$(wc -l < words)" = 5
+          ! grep -aFf words "$BIN"
+      - name: Name it and add its checksum
+        env:
+          BIN: ${{ steps.firmware.outputs.bin }}
+        run: |
+          cd release
+          cp "$BIN" "hws-bridge-$VERSION-esp32c3.factory.bin"
+          sha256sum ./*.bin | tee SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: release
+          if-no-files-found: error
+
+  draft:
+    name: Prepare the draft
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$GITHUB_REF_NAME"
+          --notes-file notes.md ./*.bin SHA256SUMS.txt
