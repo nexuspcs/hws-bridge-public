@@ -625,7 +625,14 @@ function drawChart() {
     const sp = inView("setpoint");
     if (sp.length) {                                    // where the line starts, or ending where it ends if there's no room
       const at = x(sp[0][0]) + 4 * u, fits = at + 90 * u < M.l + pw;
-      plot.append(svg("text", { class: "ref-label", x: fits ? at : M.l + pw, y: y(sp[0][1]) - 5 * u, "text-anchor": fits ? "start" : "end" }, `Setpoint ${fmtNum(sp[sp.length - 1][1], 0)}°`));
+      // above its line, or below it when a temperature runs through the words there and not below
+      const from = fits ? at : M.l + pw - 90 * u, Y = y(sp[0][1]), high = (phone ? 17 : 13) * u;
+      const busy = (a, b) => lines.some((s) => drawn[s.role].some((pts) => pts.some(([t, v], i) => {
+        const [t0, v0] = pts[Math.max(0, i - 1)];
+        return x(t) >= from && x(t0) <= from + 90 * u && Math.max(y(v), y(v0)) >= a && Math.min(y(v), y(v0)) <= b;
+      })));
+      const below = busy(Y - 5 * u - high, Y - 2 * u) && !busy(Y + 2 * u, Y + 5 * u + high);
+      plot.append(svg("text", { class: "ref-label", x: fits ? at : M.l + pw, y: below ? Y + high + 2 * u : Y - 5 * u, "text-anchor": fits ? "start" : "end" }, `Setpoint ${fmtNum(sp[sp.length - 1][1], 0)}°`));
     }
   }
 

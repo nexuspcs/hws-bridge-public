@@ -346,6 +346,22 @@ def looks(g, phone=False):
         check(not small, f"every button is 44 high {small}")
 
 
+def label(g):
+    """The word Setpoint keeps clear of the temperatures, with the top of the tank half a degree or a degree off it."""
+    g.press('[data-range="1h"]')
+    touching = g.js("""(() => { const H = S.history, was = H.held, flat = (v) => [[H.start, H.end, v]];
+      const box = (s) => document.querySelector("#chart " + s).getBoundingClientRect();
+      const hit = [0.5, 1, -0.5].filter((over) => {
+        H.held = { ...was, setpoint: flat(62), tank_top: flat(62 + over), tank_bottom: flat(58 + over) };
+        drawChart();
+        const word = box(".ref-label");
+        return [".s-top", ".s-bottom"].map(box).some((l) => l.bottom >= word.top + 2 && l.top <= word.bottom - 2);
+      });
+      H.held = was; drawChart(); return hit })()""")
+    check(not touching, f"no temperature runs through the word Setpoint {touching}")
+    g.press('[data-range="24h"]')
+
+
 def colours(g):
     def lab(temperatures):
         return g.js(f"{temperatures}.map((t) => toLab(waterColour(t).match(/\\d+/g).map(Number)))")
@@ -454,6 +470,7 @@ try:
                     mouse(g)
                 looks(g)
                 colours(g)
+                label(g)
                 check(not g.errors, f"no errors {g.errors}")
         for name, browser in browsers:
             for device in ("iPhone SE (3rd gen)", "iPhone 15"):
@@ -461,6 +478,7 @@ try:
                 context = browser.new_context(**play.devices[device])
                 g = Graph(context.new_page())
                 looks(g, phone=True)
+                label(g)
                 if browser is chrome:
                     fingers(g, context)
                 check(not g.errors, f"no errors {g.errors}")
