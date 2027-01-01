@@ -5,6 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 version=$1
+[[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "A version looks like 0.2.0, not $version" >&2; exit 1; }
 repo=https://github.com/${GITHUB_REPOSITORY:-nexuspcs/hws-bridge-public}
 notes=$(awk -v v="$version," '$1 == "##" { on = ($2 == v); next } on && (NF || seen) { seen = 1; print }' CHANGELOG.md)
 [[ $notes ]] || { echo "CHANGELOG.md says nothing about $version" >&2; exit 1; }

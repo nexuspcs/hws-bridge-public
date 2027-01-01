@@ -1,20 +1,47 @@
-# Push a tag like v0.2.0 and this runs every test, builds the ready-made firmware and prepares a draft release with it.
-# A person looks at the draft, tries the file on a real board and presses Publish.
+# Started by hand, with a version number from CHANGELOG.md. It runs every test, builds the ready-made firmware and
+# prepares a draft release with it. A person then tries the file on a real board and presses Publish, and only that
+# makes the tag.
 name: Release
 
 on:
-  push:
-    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The version, like 0.2.0
+        required: true
+      draft:
+        description: Prepare a draft release. Off is a dry run, it only tests and builds
+        type: boolean
+        default: true
 
 permissions: {}
 
+concurrency:
+  group: release
+
 jobs:
+  version:
+    name: Is that version in the changelog?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          VERSION: ${{ inputs.version }}
+        run: tests/release_notes.sh "$VERSION"
+
   lint:
+    needs: version
     uses: ./.github/workflows/lint.yml
     permissions:
       contents: read
 
   ci:
+    needs: version
     uses: ./.github/workflows/ci.yml
     permissions:
       contents: read
@@ -26,22 +53,18 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+    env:
+      VERSION: ${{ inputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: The version, and what's new in it
-        run: |
-          version=${GITHUB_REF_NAME#v}
-          echo "VERSION=$version" >> "$GITHUB_ENV"
-          mkdir release
-          tests/release_notes.sh "$version" > release/notes.md
-          cat release/notes.md
+      - run: mkdir release && tests/release_notes.sh "$VERSION" > release/notes.md
       - id: firmware
         uses: ./.github/actions/firmware
         with:
           file: hws-bridge-ready-made
-          version: ${{ env.VERSION }}
+          version: ${{ inputs.version }}
       - name: No password may be in it, not even a made-up one
         env:
           BIN: ${{ steps.firmware.outputs.bin }}
@@ -65,6 +88,7 @@ jobs:
   draft:
     name: Prepare the draft
     needs: build
+    if: inputs.draft && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -76,6 +100,7 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          TAG: v${{ inputs.version }}
         run: >
-          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$GITHUB_REF_NAME"
+          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "$TAG"
           --notes-file notes.md ./*.bin SHA256SUMS.txt

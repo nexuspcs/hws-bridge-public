@@ -25,7 +25,7 @@ GitHub runs these and a few more on every pull request, and builds all the firmw
 ## Making a release
 
 1. Put the new version at the top of [CHANGELOG.md](CHANGELOG.md), with its date.
-2. `git tag v0.2.0 && git push origin v0.2.0`
+2. Open [Actions, Release](../../actions/workflows/release.yml), press "Run workflow" and type the number, like `0.2.0`.
 3. GitHub runs every test, builds the ready-made file and prepares a draft under [Releases](../../releases).
 4. Flash that file onto a real board and see that it starts, joins the Wi-Fi and shows its page.
-5. Press Publish.
+5. Press Publish. That makes the tag as well.
