@@ -1,8 +1,7 @@
 # REHEARSAL AT THE DESK, with two RS485 modules. No heater anywhere. Wired as docs/images/rehearsal.svg.
 #
-# The talker module plays a pretend heater: once a second the ESP32 sends it a
-# made-up message in the heater's own format. The listener module hears it and
-# the same code that will be used at the heater (hws_listen.h) decodes it.
+# The talker module plays a pretend heater: once a second the ESP32 sends it a made-up message in the heater's own
+# format. The listener module hears it, and the code that will be used at the heater (hws_listen.h) decodes it.
 #
 # Pass: every 10 s the log says
 #   Good: 10 messages in 10 s. Tank top 44.0, bottom 33.0 ... setpoint 55.0, power on, mode Eco
@@ -17,8 +16,7 @@
 #
 # Flash:   esphome run hws-bridge-rehearsal.yaml
 # Watch:   esphome logs hws-bridge-rehearsal.yaml
-# This one TRANSMITS: never connect it to the heater. Flash
-# hws-bridge-listen.yaml and take the talker module off first.
+# This one TRANSMITS: never connect it to the heater. Flash hws-bridge-listen.yaml and take the talker module off first.
 
 packages:
   base: !include hws-bridge.yaml
@@ -54,8 +52,8 @@ interval:
   - interval: 10ms
     then:
       - lambda: hws::poll(id(bus), 20);
-  # Live readings, settings, live readings, settings... In two halves with a
-  # short pause, because the real heater has been seen pausing mid-message.
+  # Live readings, settings, live readings, settings... In two halves with a short pause, because other owners have seen
+  # their heater pause in the middle of a message.
   - interval: 1s
     then:
       - lambda: |-

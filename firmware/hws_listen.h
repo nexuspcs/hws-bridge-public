@@ -1,19 +1,17 @@
 #pragma once
-// Listen-only decoder for the heater's RS485 port (the plug the Wi-Fi dongle uses).
+// Listen-only decoder for the RS485 port of an iStore 270 L, the plug its Wi-Fi dongle uses.
 //
-// Worked out by other owners of similar heaters and confirmed on mine, see
-// docs/messages.md: 9600 baud, 8N1, Modbus RTU. Dongle or no dongle, the heater's
-// controller keeps sending three messages to address 99, 189 bytes each:
+// Worked out by other owners and confirmed on mine, see docs/messages.md for who found what: 9600 baud, 8N1,
+// Modbus RTU. Dongle or no dongle, the heater's controller keeps sending three messages to address 99, 189 bytes each:
 //
 //   63 10 07 D1 00 5A B4 <180 data bytes> <checksum>   registers 2001-2090: live readings
 //   63 10 03 E9 ...                                    registers 1001-1090: settings
 //   63 10 04 43 ...                                    registers 1091-1180: settings, timers, clock
 //
-// So the board can show temperatures, mode, setpoint and faults without ever
-// sending anything. Nothing here writes to the port. pretend() only builds
-// bytes for the desk (hws-bridge-rehearsal.yaml, hws-bridge-selftest.yaml).
+// So the board can show temperatures, mode, setpoint and faults without ever sending anything. Nothing here writes to
+// the port. pretend() only builds bytes for the desk (hws-bridge-rehearsal.yaml, hws-bridge-selftest.yaml).
 //
-// The class is plain C++ so it can be tested on a computer: tests/test_listen.cpp
+// The class is plain C++, so it can be tested on a computer: tests/run.sh
 
 #include <algorithm>
 #include <cmath>
@@ -504,12 +502,11 @@ class Listener {
   uint32_t win_start_{0}, win_bytes_{0}, win_ff_{0}, win_frames_{0}, win_damaged_{0}, win_samples_{0}, win_high_{0};
 };
 
-// For the desk only: a made-up message in the heater's format, with values that
-// can't be mistaken for the real tank (top 44, bottom 33, setpoint 55, Eco).
+// For the desk only: a made-up message in the heater's format, with values that can't be mistaken for the real tank
+// (top 44, bottom 33, setpoint 55, Eco).
 //   which: 0 = live readings (2001), 1 = settings (1001), 2 = settings (1091)
-// Addressed to 200, NOT 99, on purpose: the heater also accepts writes at 99, so
-// a message like this could overwrite its settings if the desk setup were ever
-// connected to it by mistake. It ignores messages for any other address.
+// Addressed to 200, NOT 99, on purpose: the heater also accepts writes at 99, so a message like this could overwrite its
+// settings if the desk setup were ever connected to it by mistake.
 static constexpr uint8_t PRETEND_ADDRESS = 200;
 inline std::vector<uint8_t> pretend(int which) {
   const uint16_t start = which == 0 ? 2001 : which == 1 ? 1001 : 1091;
@@ -536,8 +533,10 @@ inline std::vector<uint8_t> pretend(int which) {
 
 }  // namespace hws
 
+#if defined(USE_ESP32) || defined(USE_HOST)           // inside ESPHome. "Host" is tests/end_to_end.py
 #ifdef USE_ESP32
 #include "driver/gpio.h"
+#endif
 #include "esphome/components/uart/uart_component.h"
 #include "esphome/core/hal.h"
 #include "esphome/core/log.h"
@@ -547,17 +546,21 @@ namespace hws {
 inline Listener bus;
 
 // Run every 10 ms from the yaml: read what has arrived, log, never write.
-inline void poll(esphome::uart::UARTComponent *port, int rx_gpio) {
+inline void poll(esphome::uart::UARTComponent *port, [[maybe_unused]] int rx_gpio) {
+#ifdef USE_ESP32
   const gpio_num_t pin = static_cast<gpio_num_t>(rx_gpio);
   static bool ready = false;
   if (!ready) {   // the 10k / 20k divider sets the level; a leftover pull-up would hide a loose RO wire
     gpio_set_pull_mode(pin, GPIO_FLOATING);
     ready = true;
   }
+  bus.sample(gpio_get_level(pin) != 0);
+#else
+  bus.sample(true);                                  // a pretend serial line has no pin to look at
+#endif
   uint8_t chunk[64];
   const uint32_t now = esphome::millis();
-  bus.sample(gpio_get_level(pin) != 0);
-  while (size_t n = std::min(port->available(), sizeof(chunk))) {
+  while (size_t n = std::min<size_t>(port->available(), sizeof(chunk))) {
     if (!port->read_array(chunk, n))
       break;
     bus.feed(chunk, n, now);

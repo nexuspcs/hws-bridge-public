@@ -1,0 +1,38 @@
+# hws-bridge-listen.yaml as a ready-made file, for anybody who doesn't want to install ESPHome. GitHub builds it for
+# every release. No Wi-Fi name and no password goes into it, so four things are different:
+#
+#   - It asks for your Wi-Fi the first time: over USB straight after flashing, or through its own hotspot "HWS bridge".
+#   - Home Assistant makes the key for the connection by itself when you add the board.
+#   - The board's page has no password. Anybody on your Wi-Fi can read it.
+#   - No updates over Wi-Fi, because there'd be nothing to protect them with. A new version goes in over USB.
+#
+# Want a password on the page, or updates over Wi-Fi? Build hws-bridge-listen.yaml yourself.
+
+substitutions:
+  version: dev              # a release puts its own number here
+
+packages:
+  listen: !include hws-bridge-listen.yaml
+
+esphome:
+  project:
+    name: nexuspcs.hws-bridge
+    version: ${version}
+
+wifi:
+  ssid: !remove
+  password: !remove
+  ap:
+    ssid: "HWS bridge"
+    password: !remove
+
+improv_serial:
+
+api:
+  encryption:
+    key: !remove
+
+ota: !remove
+
+web_server:
+  auth: !remove

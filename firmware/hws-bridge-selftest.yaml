@@ -1,14 +1,12 @@
 # SELF-TEST AT THE DESK with both RS485 modules, wired as docs/images/rehearsal.svg.
 #
-# Sends 69 different messages through the talker, reads each back through
-# the listener and compares. Takes about a minute, then repeats random messages
-# until unplugged. Look for:
+# Sends 69 different messages through the talker, reads each back through the listener and compares. Takes about a
+# minute, then repeats random messages until you unplug it. Look for:
 #   SELF-TEST PASSED: 69 of 69.
 #   Endurance: ... random messages read back perfectly, 0 wrong
 #
 # Flash and watch:   esphome run hws-bridge-selftest.yaml
-# This one TRANSMITS: never connect it to the heater. Flash
-# hws-bridge-listen.yaml and take the talker module off first.
+# This one TRANSMITS: never connect it to the heater. Flash hws-bridge-listen.yaml and take the talker module off first.
 
 packages:
   base: !include hws-bridge.yaml

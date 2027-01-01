@@ -1,8 +1,10 @@
-# The shared part: Wi-Fi, clock, a page of its own, diagnostics. Nothing in here touches the heater.
+# The shared part: the board, Wi-Fi, a page of its own, diagnostics. Nothing in here touches the heater.
 # Flash one of the files that include it:
 #   hws-bridge-listen.yaml      at the heater. Only ever listens
 #   hws-bridge-rehearsal.yaml   at the desk, with a pretend heater. TRANSMITS
 #   hws-bridge-selftest.yaml    at the desk, with a pretend heater. TRANSMITS
+# hws-bridge-ready-made.yaml is the first one again, the way GitHub builds it for the Releases page.
+#
 # Made for a small ESP32-C3 board (the "SuperMini" kind). For another board, change "board" and the pins.
 
 esphome:
@@ -40,10 +42,6 @@ wifi:
 
 captive_portal:
 
-time:
-  - platform: sntp
-    id: real_time           # in the time zone of the computer that builds this
-
 # The board's own page, at http://hws-bridge.local
 web_server:
   port: 80
@@ -70,14 +68,6 @@ sensor:
 text_sensor:
   - platform: version
     name: "ESPHome version"
-  - platform: template
-    name: "Bridge clock"
-    entity_category: diagnostic
-    update_interval: 60s
-    lambda: |-
-      auto now = id(real_time).now();
-      if (!now.is_valid()) return {"not synced"};
-      return now.strftime("%a %d %b %H:%M %Z");
 
 button:
   - platform: restart
