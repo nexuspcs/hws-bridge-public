@@ -12,6 +12,8 @@
 
 The iStore app kept saying "Offline" while the heater was on and hot. It turned out that the heater says everything about itself on the plug its Wi-Fi dongle uses, all the time, to whoever is listening. So I built a board that listens, and a page that shows what it hears. The board is a small ESP32 and an RS485 module with [ESPHome](https://esphome.io) on it. The page runs in Docker on a computer at home.
 
+How I got there, with the photos and everything that went wrong, is [on my blog](https://coatesy.au/blog/heat-pump-hot-water-esp32).
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.png">
