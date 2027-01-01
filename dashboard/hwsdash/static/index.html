@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en-AU" data-tz="{{tz}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Hot water">
+  <title>Hot water</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/icon-180.png">
+  <script src="/static/view.js"></script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="top">
+      <div>
+        <h1>Hot water</h1>
+        <p class="sub">{{heater}}</p>
+      </div>
+      <div class="top-right">
+        <span class="sync" id="sync" role="img" aria-label="Synchronising every 10 seconds" title="Fills up until the next reading arrives, about every 10 seconds" hidden>
+          <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" class="sync-ring"/><circle cx="10" cy="10" r="3.25" class="sync-fill" id="sync-fill" transform="rotate(-90 10 10)"/></svg>
+          <span>Synchronising</span>
+        </span>
+        <span class="pill" id="link-pill"><span class="dot"></span><span id="link-text">Connecting…</span></span>
+        <form method="post" action="/logout" data-signout hidden>
+          <button class="link-btn" type="submit">Sign out</button>
+        </form>
+      </div>
+    </header>
+
+    <div class="banner" id="banner" hidden></div>
+
+    <section class="hero">
+      <article class="card tank-card">
+        <h2 class="card-title">Tank</h2>
+        <div class="tank-wrap">
+          <svg class="tank" id="tank" viewBox="0 0 170 300" aria-hidden="true">
+            <defs>
+              <!-- from the top of the tank to the bottom. app.js gives each height the colour of its temperature -->
+              <linearGradient id="water" gradientUnits="userSpaceOnUse" x1="0" y1="84" x2="0" y2="280"></linearGradient>
+              <!-- what comes down ahead of it when the page opens: every shade from the bottom's colour to cold blue -->
+              <linearGradient id="front" gradientUnits="userSpaceOnUse" x1="0" y1="280" x2="0" y2="441"></linearGradient>
+              <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#fff" stop-opacity="0.30"/>
+                <stop offset="0.35" stop-color="#fff" stop-opacity="0"/>
+                <stop offset="0.8" stop-color="#000" stop-opacity="0"/>
+                <stop offset="1" stop-color="#000" stop-opacity="0.18"/>
+              </linearGradient>
+              <clipPath id="tank-clip"><rect x="34" y="84" width="102" height="196" rx="20"/></clipPath>
+            </defs>
+            <!-- heat pump module on top -->
+            <rect x="26" y="10" width="118" height="62" rx="12" class="hp-body"/>
+            <circle cx="85" cy="41" r="23" class="hp-grille"/>
+            <g class="fan" id="fan">
+              <path d="M85 41 C 85 30, 92 24, 96 26 C 96 33, 90 38, 85 41 Z"/>
+              <path d="M85 41 C 95 41, 101 48, 99 52 C 92 52, 87 46, 85 41 Z"/>
+              <path d="M85 41 C 85 52, 78 58, 74 56 C 74 49, 80 44, 85 41 Z"/>
+              <path d="M85 41 C 75 41, 69 34, 71 30 C 78 30, 83 36, 85 41 Z"/>
+              <circle cx="85" cy="41" r="3.5"/>
+            </g>
+            <rect x="122" y="22" width="12" height="4" rx="2" class="hp-led" id="hp-led"/>
+            <!-- pipes -->
+            <path d="M34 104 H14 V96" class="pipe pipe-hot"/>
+            <path d="M34 262 H14 V272" class="pipe pipe-cold"/>
+            <text x="8" y="90" class="pipe-label">Hot</text>
+            <text x="6" y="286" class="pipe-label">Cold</text>
+            <!-- cylinder -->
+            <rect x="34" y="84" width="102" height="196" rx="20" class="tank-shell"/>
+            <g clip-path="url(#tank-clip)">
+              <g class="tank-water" id="tank-water">
+                <rect x="34" y="279" width="102" height="365" fill="url(#front)"/>
+                <rect x="34" y="84" width="102" height="196" fill="url(#water)"/>
+              </g>
+              <path d="M44 222 h10 l4 -6 l6 12 l6 -12 l6 12 l6 -12 l6 12 l4 -6 h8" class="element" id="element"/>
+              <rect x="34" y="84" width="102" height="196" fill="url(#shade)"/>
+            </g>
+            <rect x="34" y="84" width="102" height="196" rx="20" class="tank-outline"/>
+            <!-- sensors -->
+            <line x1="136" x2="160" y1="112" y2="112" class="lead"/>
+            <circle cx="136" cy="112" r="5" class="sensor sensor-top"/>
+            <line x1="136" x2="160" y1="252" y2="252" class="lead"/>
+            <circle cx="136" cy="252" r="5" class="sensor sensor-bottom"/>
+            <!-- feet -->
+            <rect x="46" y="282" width="16" height="8" rx="2" class="foot"/>
+            <rect x="108" y="282" width="16" height="8" rx="2" class="foot"/>
+          </svg>
+          <div class="readouts">
+            <div class="readout r-air" id="r-air" hidden>
+              <span class="key key-air"></span>
+              <div>
+                <div class="readout-label">Outside air</div>
+                <div class="readout-value readout-small" id="v-air">–</div>
+              </div>
+            </div>
+            <div class="readout r-top">
+              <span class="key key-top"></span>
+              <div>
+                <div class="readout-label">Top</div>
+                <div class="readout-value" id="v-top">–</div>
+              </div>
+            </div>
+            <div class="readout r-bottom">
+              <span class="key key-bottom"></span>
+              <div>
+                <div class="readout-label">Bottom</div>
+                <div class="readout-value" id="v-bottom">–</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="air-line phone-only" id="air-line" hidden><span>Outside air</span><strong></strong></p>
+        <ul class="status-list" id="status-list"></ul>
+        <p class="updated" id="updated"></p>
+      </article>
+
+      <article class="card now-card">
+        <h2 class="card-title">Right now</h2>
+        <div class="row">
+          <div><div class="row-name">Power</div><div class="hint" id="h-power"></div></div>
+          <output class="row-value" id="n-power">–</output>
+        </div>
+        <div class="row">
+          <div><div class="row-name">Setpoint</div><div class="hint">The target</div></div>
+          <output class="row-value" id="n-setpoint">–</output>
+        </div>
+        <div class="row">
+          <div><div class="row-name">Heat pump</div><div class="hint" id="h-compressor"></div></div>
+          <output class="row-value" id="n-compressor">–</output>
+        </div>
+        <div class="row">
+          <div><div class="row-name">Booster</div><div class="hint" id="h-booster"></div></div>
+          <output class="row-value" id="n-booster">–</output>
+        </div>
+        <div class="row">
+          <div><div class="row-name">Mode</div></div>
+          <output class="row-value" id="n-mode">–</output>
+        </div>
+        <p class="hint">This page only reads. Change things on the heater's own display.</p>
+        <div class="readings" id="other-wrap" hidden>
+          <h3 class="card-subtitle">Other readings</h3>
+          <dl class="kv" id="other"></dl>
+        </div>
+      </article>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 class="card-title">Temperature history</h2>
+        <div class="seg" role="radiogroup" aria-label="Time range" id="range">
+          <button type="button" role="radio" data-range="1h" aria-checked="false">1 h</button>
+          <button type="button" role="radio" data-range="6h" aria-checked="false">6 h</button>
+          <button type="button" role="radio" data-range="24h" aria-checked="true">24 h</button>
+          <button type="button" role="radio" data-range="7d" aria-checked="false">7 d</button>
+          <button type="button" role="radio" data-range="30d" aria-checked="false">30 d</button>
+          <button type="button" role="radio" data-range="90d" aria-checked="false">90 d</button>
+          <button type="button" role="radio" data-range="1y" aria-checked="false">1 y</button>
+        </div>
+      </div>
+      <div class="moves">
+        <button type="button" class="btn small arrow" id="earlier" aria-label="Earlier"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M11 4 6 9l5 5"/></svg></button>
+        <span class="when" id="when" aria-live="polite"></span>
+        <button type="button" class="btn small arrow" id="later" aria-label="Later" disabled><svg viewBox="0 0 18 18" aria-hidden="true"><path d="m7 4 5 5-5 5"/></svg></button>
+        <button type="button" class="btn small to-now" id="to-now" aria-label="Back to now" disabled><span class="pc">Back to now</span><span class="ph">Now</span></button>
+      </div>
+      <ul class="legend" id="legend"></ul>
+      <div class="reading" id="reading"></div>
+      <div class="chart" id="chart">
+        <svg id="chart-svg" role="img" aria-label="Tank temperature history"></svg>
+        <div class="tip" id="tip" hidden></div>
+        <p class="chart-empty" id="chart-empty" hidden>No readings in this time.</p>
+      </div>
+      <div class="chart-foot">
+        <button type="button" class="link-btn" id="table-toggle" aria-expanded="false">Show as table</button>
+        <button type="button" class="link-btn" id="air-toggle" aria-pressed="false" hidden>Show air temperature</button>
+        <a class="link-btn" id="export" href="/api/export.csv" download>Download all readings</a>
+      </div>
+      <div class="table-wrap" id="table-wrap" hidden>
+        <table id="table"><thead></thead><tbody></tbody></table>
+      </div>
+    </section>
+
+    <section class="card timers-card">
+      <h2 class="card-title">The heater's timers</h2>
+      <ul class="timer-list" id="timer-list"></ul>
+      <p class="hint" id="timer-hint"></p>
+    </section>
+
+    <section class="card board-card">
+      <h2 class="card-title">The board</h2>
+      <dl class="kv kv-2col" id="board"></dl>
+    </section>
+
+    <footer class="foot">Runs on your own network. No cloud. <span id="foot-tz"></span>
+      <div class="foot-links">
+        <button type="button" class="link-btn" id="view-btn" hidden></button>
+        <form method="post" action="/logout" class="phone-only" data-signout hidden>
+          <button class="link-btn" type="submit">Sign out</button>
+        </form>
+      </div>
+    </footer>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

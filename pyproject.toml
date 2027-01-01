@@ -5,6 +5,7 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "PTH", "RUF"]
+ignore = ["E501", "RUF001"]  # "ruff format" looks after long lines, and the page shows a dash for "not known"
 
 [tool.codespell]
 skip = "*.svg,./firmware/.esphome"

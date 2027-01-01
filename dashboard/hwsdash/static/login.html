@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hot water · sign in</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/icon-180.png">
+  <script src="/static/view.js"></script>
+  <link rel="stylesheet" href="/static/login.css">
+</head>
+<body>
+  <form method="post" action="/login" class="box">
+    <h1>Hot water</h1>
+    <p class="bad" id="bad" hidden>Wrong password.</p>
+    <label for="pw">Password</label>
+    <input id="pw" name="password" type="password" autocomplete="current-password" autofocus required>
+    <button type="submit">Sign in</button>
+  </form>
+  <script src="/static/login.js"></script>
+</body>
+</html>

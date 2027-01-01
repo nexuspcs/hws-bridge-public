@@ -1,3 +1,6 @@
+# For tests/test_page.py
+playwright==1.63.0
+
 # The checks in .github/workflows/lint.yml
 actionlint-py==1.7.12.25
 codespell==2.4.3

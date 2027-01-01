@@ -32,6 +32,8 @@ jobs:
       - run: codespell
       - run: yamllint --strict .
       - run: ruff check
+      - run: ruff format --check
       - run: shellcheck tests/*.sh
+      - run: for f in dashboard/hwsdash/static/*.js; do node --check "$f"; done
       - run: actionlint
       - run: zizmor --offline --min-severity medium .github

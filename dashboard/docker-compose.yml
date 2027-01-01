@@ -1,0 +1,21 @@
+name: hws-dash
+
+services:
+  hws-dash:
+    build: .
+    image: hws-dash
+    container_name: hws-dash
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "8095:8095"
+    volumes:
+      - data:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: "2"
+
+volumes:
+  data:
