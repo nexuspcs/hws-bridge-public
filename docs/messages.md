@@ -1,12 +1,12 @@
 # What the heater says
 
-This is what my heater says on the plug its Wi-Fi dongle uses. Other owners worked most of it out, and it matched mine number for number.
+This is what my iStore 270 L says on the plug its Wi-Fi dongle uses. Other owners worked most of it out, and it matched mine number for number. [Who found what](#who-found-what) is at the end.
 
 ## The line
 
 - RS485, 9600 baud, 8 data bits, no parity, 1 stop bit
 - Modbus RTU
-- On my plug: red is 12 volts, black is ground, white is A, yellow is B. Green and yellow is earth, and I don't use it
+- Red is 12 volts, black is ground, white is A, yellow is B. Green and yellow is earth, and I don't use it
 
 The controller sends all of this by itself, with or without a dongle. Nobody has to ask.
 
@@ -39,11 +39,22 @@ A temperature is (number - 60) / 2, in degrees.
 | 2020 | The bottom of the tank |
 | 2021 | The top of the tank |
 | 2050 | Bit 8 is the heat pump, bit 9 the booster |
-| 2085 | Faults, one bit each |
+| 2085 | Faults, one bit each. Their names are in [`hws_listen.h`](../firmware/hws_listen.h) |
 
 - **The timers are the best proof that you're reading it right.** 62 degrees could be anything. Your own odd hours and minutes, all in a row, can't be luck.
 - **The tank's numbers flicker** between two of the sensor's steps, 62.5 and 64.0 on mine, while the heater's own display stands still. `steady()` in `hws_listen.h` takes that out. A shower still shows within seconds.
 - **The timers go by the heater's own clock,** and mine loses time.
+
+## More that's in there
+
+This code doesn't use these yet. They're all temperatures or states, and nothing here is for changing.
+
+| Register | What it is |
+|---|---|
+| 1106 | How far the bottom of the tank has to fall below the target before the heat pump starts again. Mine says 11 degrees, and it does start at 51 when the target is 62 |
+| 2015 | On or off again. It changes a few seconds before 1011 does |
+| 2022, 2023, 2028 | The cold coil, the gas going into the compressor and the gas coming out |
+| 2051 | Bit 0 is "target reached", bit 1 "dongle online", bit 2 defrosting |
 
 ## If yours doesn't match
 
@@ -57,3 +68,15 @@ Leave it on for 10 minutes and save the log.
 Then change one thing on the heater's own buttons, a timer's minute for example, and see which number moves. The numbers that drift while the tank heats up are the temperatures.
 
 **Don't post a log that was recorded with the maker's dongle plugged in.** The dongle's own key for the maker's cloud can be in it.
+
+## Who found what
+
+| What | Who |
+|---|---|
+| The iStore 270 L can be read on its yellow and white wires, without opening it. Both tank temperatures work | Steve61, in the [Home Assistant forum](https://community.home-assistant.io/t/implementation-of-aqua-temp-controller/230400/163) |
+| White is A and yellow is B | The wiring diagram in [echopin664/EVO270-1-HWS](https://github.com/echopin664/EVO270-1-HWS). [sjtrny](https://github.com/sjtrny/esphome-hw211) and [Darksplat](https://github.com/Darksplat/EVOHeat-EVO270-ESP32-Modbus) have it too |
+| It talks by itself, and what the three messages look like | Recordings by [tjhowse](https://github.com/tjhowse/evoheat_modbus) from an EvoHeat and [arnkit](https://github.com/arnkit/tesy-bwwp-ha) from a Tesy |
+| What the registers mean | The maker's list, in English in [sjtrny/esphome-hw211](https://github.com/sjtrny/esphome-hw211). The newer controller's own ones, like 2015 and 2028, in [arnkit/tesy-bwwp-ha](https://github.com/arnkit/tesy-bwwp-ha/blob/main/docs/registers.md) |
+| The eight `FE` bytes, the 42 seconds, the flicker, and everything that says "mine" | Me, on my own heater |
+
+Two controllers speak this language: an older one called HW211 and a newer one called PC1006. Mine looks like the newer one. Both use the same numbers for everything this code reads.

@@ -1,8 +1,10 @@
 # Building it
 
-Every step has a drawing, and every step gets tested before the next one.
+Every step has a drawing, and every step gets tested before the next one. Read [Before you start](../README.md#before-you-start) first.
 
 ## Parts
+
+![Three photos side by side. A small black ESP32 board between my fingers, a narrow blue RS485 module with a green screw terminal, and a blue power converter on grey felt.](images/three-parts.jpg)
 
 - A small ESP32-C3 board, the "SuperMini" kind with 16 pins
 - RS485 modules with a MAX485 chip and a green screw terminal. Buy four: one to listen, one to pretend, one to stay untouched and one for the mistake
@@ -13,6 +15,8 @@ Every step has a drawing, and every step gets tested before the next one.
 - A multimeter
 
 For the circuit board as well: stripboard, a converter that makes 5 volts out of 12 (LM2596), a 500 mA fuse with its holder, and sockets for the pins of both modules.
+
+The main parts came to about $70. The resistors, the wire and the other small bits I had lying around.
 
 ## 1. Prepare the modules
 
@@ -33,9 +37,9 @@ If you copy one thing from this, make it this part. The TALKER plays the heater.
 
 The module runs on 5 volts and the ESP32's pins want 3.3. R1, R2 and R3 bring the signal down. Keep R1's legs and R2's legs apart, because there's 5 volts on one and a 3.3 volt pin on the other.
 
-Then flash `hws-bridge-rehearsal.yaml`. "Good: 10 messages in 10 s" means that it works. Now break it on purpose, one thing at a time: swap A and B, pull both off, pull RO off. You'll see what each fault looks like before you stand at the heater.
+Then flash `firmware/hws-bridge-rehearsal.yaml`. "Good: 10 messages in 10 s" means that it works. Now break it on purpose, one thing at a time: swap A and B, pull both off, pull RO off. You'll see what each fault looks like before you stand at the heater.
 
-`hws-bridge-selftest.yaml` uses the same wiring and runs 69 checks, damaged messages included. Mine passed all 69, then read random messages for half an hour.
+`firmware/hws-bridge-selftest.yaml` uses the same wiring and runs 69 checks, damaged messages included. Mine passed all 69, then read random messages for half an hour.
 
 **Both of these send. Never connect them to the heater.** Their messages go to an address the heater doesn't listen to, but don't rely on that.
 
@@ -45,15 +49,21 @@ Then flash `hws-bridge-rehearsal.yaml`. "Good: 10 messages in 10 s" means that i
 
 Make a plug with only the three middle wires: ground and the two for data. Leave the 12 volt wire out, so no mistake of yours can put 12 volts anywhere.
 
+<img src="images/own-plug.jpg" width="480" alt="My own plug from above. Three of its five places have a pin in them, with a black, a white and a yellow wire.">
+
 ## 4. Listen
 
 ![Every wire at the heater, hole by hole](images/at-the-heater.svg)
 
 Take the TALKER off. RE and DE both go to ground and DI stays empty, so the module can't say a word, whatever the firmware does.
 
-Flash `hws-bridge-listen.yaml` at the desk, then go to the heater. Compare the temperature with the heater's own display, and the timers with the ones you set.
+Flash `firmware/hws-bridge-listen.yaml` or the ready-made file at the desk, then go to the heater. Compare the temperature with the heater's own display, and the timers with the ones you set.
+
+If it says anything but "Good", look in [troubleshooting.md](troubleshooting.md).
 
 ## 5. The circuit board
+
+![Mine from above, with the power lead and the cable to the heater. Blue wires join the strips underneath.](images/board-from-above.jpg)
 
 ![What's joined to what](images/circuit.svg)
 
