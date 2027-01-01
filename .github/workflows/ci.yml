@@ -1,0 +1,86 @@
+# Does the code do what it should, and does every firmware build? Once a month with the newest ESPHome, because that's
+# what people install.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**", ".github/ISSUE_TEMPLATE/**"]
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 19 1 * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: Unit tests, ${{ matrix.compiler }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [g++, clang++]
+    env:
+      CXX: ${{ matrix.compiler }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: tests/run.sh
+      - name: Again, with every memory mistake reported
+        env:
+          CXXFLAGS: -g -fsanitize=address,undefined -fno-sanitize-recover=all
+        run: tests/run.sh
+
+  fuzz:
+    name: A minute of rubbish on the line
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build it
+        run: >
+          clang++ -std=c++20 -g -O1 -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=all
+          -Ifirmware tests/fuzz_listen.cpp -o fuzz
+      - run: ./fuzz -max_total_time=60 -max_len=2000 -print_final_stats=1
+
+  end-to-end:
+    name: The whole firmware, with a pretend heater
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: python3 tests/end_to_end.py
+
+  firmware:
+    name: Build ${{ matrix.file }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        file: [hws-bridge-listen, hws-bridge-ready-made, hws-bridge-rehearsal, hws-bridge-selftest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/firmware
+        with:
+          file: ${{ matrix.file }}
+          esphome: ${{ github.event_name == 'schedule' && 'newest' || 'pinned' }}

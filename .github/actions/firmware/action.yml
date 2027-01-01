@@ -1,0 +1,59 @@
+name: Build a firmware
+description: Builds one of the files in firmware/ for the ESP32, with made-up passwords
+
+inputs:
+  file:
+    description: Which one, without the .yaml
+    required: true
+  version:
+    description: The number that goes into the ready-made one
+    default: dev
+  esphome:
+    description: '"pinned" is the version in requirements.txt, "newest" is whatever came out last'
+    default: pinned
+
+outputs:
+  bin:
+    description: The file to flash over USB
+    value: ${{ steps.build.outputs.bin }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: "3.13"
+
+    - name: Install ESPHome
+      shell: bash
+      env:
+        WHICH: ${{ inputs.esphome }}
+      run: |
+        if [ "$WHICH" = newest ]; then pip install esphome; else pip install -r requirements.txt; fi
+        esphome version
+
+    - name: Make up some passwords
+      shell: bash
+      working-directory: firmware
+      run: |
+        cat > secrets.yaml <<EOF
+        wifi_ssid: "nowhere at all"
+        wifi_password: "$(openssl rand -hex 12)"
+        api_key: "$(openssl rand -base64 32)"
+        ap_password: "$(openssl rand -hex 12)"
+        web_password: "$(openssl rand -hex 12)"
+        EOF
+
+    - name: Build it
+      id: build
+      shell: bash
+      working-directory: firmware
+      env:
+        FILE: ${{ inputs.file }}
+        VERSION: ${{ inputs.version }}
+      run: |
+        esphome -s version "$VERSION" compile "$FILE.yaml"
+        bin=$(find "$PWD/.esphome/build" -name '*.factory.bin' -print -quit)
+        test -s "$bin"
+        echo "bin=$bin" >> "$GITHUB_OUTPUT"
+        ls -l "$bin"

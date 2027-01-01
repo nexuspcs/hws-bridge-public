@@ -1,11 +1,12 @@
-// Tests for hws_listen.h, run on a computer (no ESP32 needed):
+// Tests for hws_listen.h, run on a computer: tests/run.sh
 //
-//   g++ -std=c++20 -O2 -Wall -Wextra -I. tests/test_listen.cpp -o /tmp/test_listen && /tmp/test_listen
+// Simulates the RS485 line bit by bit, including yellow and white swapped, a lead that has come off and a module without
+// power, and checks what the listener says about each.
 //
-// Simulates the RS485 line bit by bit, including yellow and white swapped, a
-// lead that has come off and a module without power, and checks what the
-// listener says about each. Extra captured messages (hex, one per file) can be
-// passed as arguments; each must decode.
+// Got a recording from another heater? Put each message in a file of its own, as hex, and name the files on the command
+// line. Every one of them must decode.
+//
+//   g++ -std=c++20 -Ifirmware tests/test_listen.cpp -o /tmp/test_listen && /tmp/test_listen my-heater/*.hex
 #include <cstdlib>
 #include <fstream>
 #include <iostream>

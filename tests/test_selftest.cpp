@@ -1,5 +1,5 @@
 // The desk self-test, run on a computer with a perfect wire, then with a bad one.
-//   g++ -std=c++20 -O2 -Wall -Wextra -I. tests/test_selftest.cpp -o /tmp/test_selftest && /tmp/test_selftest
+// Part of tests/run.sh
 #include <iostream>
 #include "hws_selftest.h"
 
