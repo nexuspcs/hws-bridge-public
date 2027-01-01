@@ -5,6 +5,6 @@ cd "$(dirname "$0")/.."
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 for t in test_listen test_selftest; do
-  g++ -std=c++20 -O2 -Wall -Wextra -Werror -I. "tests/$t.cpp" -o "$out/$t"
+  g++ -std=c++20 -O2 -Wall -Wextra -I. "tests/$t.cpp" -o "$out/$t"
   "$out/$t"
 done

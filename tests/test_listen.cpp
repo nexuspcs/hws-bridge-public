@@ -85,6 +85,13 @@ static std::vector<Burst> heater(double every_ms, double total_ms, double gap_ms
   return out;
 }
 
+// A status message to address 99 with every number 0, and its checksum still missing.
+static Bytes empty_status(uint16_t start) {
+  Bytes f(187);
+  f[0] = 99, f[1] = 16, f[2] = start >> 8, f[3] = start & 0xFF, f[5] = 90, f[6] = 180;
+  return f;
+}
+
 static std::string last_line(Listener &l, bool print) {
   std::string s, last;
   while (l.next_line(s)) {
@@ -140,8 +147,7 @@ int main(int argc, char **argv) {
   for (int which : {0, 1, 2}) CHECK(pretend(which)[0] != 99 && pretend(which)[0] != 0);  // must never write to the heater
   {
     std::cout << "the message in docs/images/one-message.svg\n";
-    Bytes f{0x63, 0x10, 0x07, 0xD1, 0x00, 0x5A, 0xB4};
-    f.resize(187);
+    Bytes f = empty_status(2001);
     f[44] = 0x6C, f[46] = 0xAA, f[48] = 0xB1, f[50] = 0x60;
     f.push_back(0x24), f.push_back(0xFC);
     Listener l;
@@ -288,8 +294,7 @@ int main(int argc, char **argv) {
     std::cout << "half an hour with the maker's dongle answering everything: every button press is logged\n";
     auto sealed = [](Bytes f) { const uint16_t c = crc16(f.data(), f.size()); f.push_back(c); f.push_back(c >> 8); return f; };
     auto status = [&](uint16_t start, int value) {      // the last register of the settings, 1090, is the one to watch
-      Bytes f{99, 16, uint8_t(start >> 8), uint8_t(start), 0, 90, 180};
-      f.resize(187);
+      Bytes f = empty_status(start);
       if (start == 1001) f[7 + 2 * 89 + 1] = value;
       return sealed(f);
     };
