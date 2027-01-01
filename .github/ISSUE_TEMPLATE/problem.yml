@@ -1,5 +1,5 @@
 name: Something's wrong
-description: The firmware, a drawing or the docs
+description: The firmware, the dashboard, a drawing or the docs
 body:
   - type: textarea
     id: what
@@ -11,10 +11,10 @@ body:
     id: version
     attributes:
       label: Which version?
-      description: The release, or the commit you built it from. ESPHome's own version is on the board's page.
+      description: The release, or the commit you built it from. ESPHome's own version is on the board's page and on the dashboard.
   - type: textarea
     id: log
     attributes:
-      label: The log around it
+      label: The log around it, from the board or from docker compose logs
       description: Please take out anything private, and don't post one recorded with the maker's dongle plugged in.
       render: text

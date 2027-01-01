@@ -1,6 +1,6 @@
 # When something isn't right
 
-Look at **Heater bus** first. It's on the board's page, and in the log every 10 seconds.
+Look at **Heater bus** first. It's on the board's page and on the dashboard, and in the log every 10 seconds.
 
 ## What Heater bus says
 

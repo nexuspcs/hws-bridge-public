@@ -101,6 +101,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: v${{ inputs.version }}
-        run: >
-          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "$TAG"
-          --notes-file notes.md ./*.bin SHA256SUMS.txt
+        run: |
+          # a draft from an earlier try goes. A release that's already out stays, and then this stops
+          if [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true ]; then
+            gh release delete "$TAG" --yes
+          fi
+          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "$TAG" \
+            --notes-file notes.md ./*.bin SHA256SUMS.txt
