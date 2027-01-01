@@ -1,0 +1,76 @@
+# REHEARSAL AT THE DESK, with two RS485 modules. No heater anywhere. Wired as docs/images/rehearsal.svg.
+#
+# The talker module plays a pretend heater: once a second the ESP32 sends it a
+# made-up message in the heater's own format. The listener module hears it and
+# the same code that will be used at the heater (hws_listen.h) decodes it.
+#
+# Pass: every 10 s the log says
+#   Good: 10 messages in 10 s. Tank top 44.0, bottom 33.0 ... setpoint 55.0, power on, mode Eco
+#
+# Then try the faults, one at a time, and put each back (wait 20 s for the log):
+#   swap the talker's A and B wires      -> SWAPPED
+#   pull both A and B wires off          -> QUIET
+#   pull the listener's RO wire off      -> STUCK LOW
+# Then you know what each one looks like before you're standing at the heater.
+#
+# Same wiring, far more checks: hws-bridge-selftest.yaml
+#
+# Flash:   esphome run hws-bridge-rehearsal.yaml
+# Watch:   esphome logs hws-bridge-rehearsal.yaml
+# This one TRANSMITS: never connect it to the heater. Flash
+# hws-bridge-listen.yaml and take the talker module off first.
+
+packages:
+  base: !include hws-bridge.yaml
+
+esphome:
+  includes:
+    - hws_listen.h
+  on_boot:
+    priority: 800
+    then:
+      - output.turn_off: rs485_dir
+
+output:
+  - platform: gpio
+    id: rs485_dir
+    pin: GPIO10             # not wired on the breadboard; kept LOW
+
+uart:
+  id: bus
+  tx_pin: GPIO21            # to the talker's DI
+  rx_pin: GPIO20            # from the listener's RO through the 10k / 20k divider
+  baud_rate: 9600
+  data_bits: 8
+  parity: NONE
+  stop_bits: 1
+  rx_buffer_size: 1024
+
+globals:
+  - id: turn
+    type: int
+
+interval:
+  - interval: 10ms
+    then:
+      - lambda: hws::poll(id(bus), 20);
+  # Live readings, settings, live readings, settings... In two halves with a
+  # short pause, because the real heater has been seen pausing mid-message.
+  - interval: 1s
+    then:
+      - lambda: |-
+          static const int ORDER[] = {0, 1, 0, 2};
+          auto f = hws::pretend(ORDER[id(turn) % 4]);
+          id(bus)->write_array(f.data(), 120);
+      - delay: 135ms
+      - lambda: |-
+          static const int ORDER[] = {0, 1, 0, 2};
+          auto f = hws::pretend(ORDER[id(turn)++ % 4]);
+          id(bus)->write_array(f.data() + 120, f.size() - 120);
+
+text_sensor:
+  - platform: template
+    name: "Heater bus"
+    entity_category: diagnostic
+    lambda: return "REHEARSAL. " + hws::bus.status();
+    update_interval: 5s

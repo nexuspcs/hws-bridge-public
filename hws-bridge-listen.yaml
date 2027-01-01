@@ -1,0 +1,145 @@
+# LISTEN ONLY, at the heater.
+#
+# The heater's controller sends its readings over and over without being asked (see hws_listen.h), so this firmware
+# never transmits. It checks every message, shows the readings, and says in plain words what it hears:
+#
+#   In the log and on its page  What it means
+#   Good: 4 messages in 10 s    it works. Compare the temperature with the heater's own panel
+#   Swapped                     the two data wires are the wrong way round. Heater off, swap them at the module
+#   Quiet                       nothing heard. Is the heater on, and are all three wires pushed right in?
+#   Stuck low                   as Swapped. No change? The module has no 5 V, or the RO wire is off
+#   Garbled                     a bad joint, no ground, or a wrong resistor. All checked? Then this heater may talk
+#                               differently. Save the log, it holds a recording
+#
+# For about 42 seconds after it's switched on, my heater only sends FE bytes. It says Garbled until the first real
+# message, and that's normal.
+#
+# Lines of letters and numbers in the log are the messages themselves, for working out what they mean:
+#   RAW     a message it knows, when something in it has changed (at most one of each kind per 10 s)
+#   CHANGED every number that changes, except temperatures: "CHANGED 1133: 3 to 0"
+#   HEARD   while it says Garbled: everything heard, whole, with the pause before each message
+#   OTHER   any other proper message, in words too. That's the maker's dongle at work, if it's plugged in alongside
+#   JUNK    bytes that weren't part of a good message (a piece of one at the start is normal)
+#
+# Never post a log that was recorded with the maker's dongle plugged in. The dongle's own key can be in it.
+#
+# Flash:   esphome run hws-bridge-listen.yaml
+# Watch:   esphome logs hws-bridge-listen.yaml
+#
+# Firmware alone doesn't guarantee silence. When it starts, the ESP32 prints a few lines on GPIO21, and the RS485
+# module's own resistors turn its transmitter on until something holds DE low. The WIRING keeps it silent:
+#  - breadboard: RE and DE joined, both to ground, DI not connected
+#  - circuit board: R4, 470 ohms, from DE and RE to ground. See docs/build.md
+
+packages:
+  base: !include hws-bridge.yaml
+
+esphome:
+  includes:
+    - hws_listen.h
+  on_boot:
+    priority: 800
+    then:
+      - output.turn_off: rs485_dir
+
+output:
+  - platform: gpio
+    id: rs485_dir
+    pin: GPIO10             # DE and RE on the circuit board, not connected on the breadboard. Always LOW
+
+uart:
+  id: bus
+  rx_pin: GPIO20            # from RO through the 10k / 20k divider. No tx_pin on purpose.
+  baud_rate: 9600
+  data_bits: 8
+  parity: NONE
+  stop_bits: 1
+  rx_buffer_size: 1024
+
+interval:
+  - interval: 10ms
+    then:
+      - lambda: hws::poll(id(bus), 20);
+
+logger:
+  logs:                     # keep the log readable: one summary line every 10 s
+    sensor: INFO
+    text_sensor: INFO
+    binary_sensor: INFO
+
+sensor:
+  - platform: template
+    name: "Tank top"
+    lambda: return hws::bus.steady(2021);
+    update_interval: 10s
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+  - platform: template
+    name: "Tank bottom"
+    lambda: return hws::bus.steady(2020);
+    update_interval: 10s
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+  - platform: template
+    name: "Setpoint"
+    lambda: return hws::bus.temp(1104);
+    update_interval: 10s
+    unit_of_measurement: "°C"
+    device_class: temperature
+    accuracy_decimals: 0
+  - platform: template
+    name: "Outside air"
+    lambda: return hws::bus.steady(2019);
+    update_interval: 10s
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+
+binary_sensor:
+  - platform: template
+    name: "Power"
+    lambda: |-
+      int v = hws::bus.raw(1011);
+      if (v < 0) return {};
+      return v == 1;
+  - platform: template
+    name: "Compressor"
+    lambda: |-
+      int v = hws::bus.flag(2050, 8);
+      if (v < 0) return {};
+      return v == 1;
+  - platform: template
+    name: "Booster"
+    lambda: |-
+      int v = hws::bus.flag(2050, 9);
+      if (v < 0) return {};
+      return v == 1;
+
+text_sensor:
+  - platform: template
+    name: "Mode"
+    lambda: return hws::bus.mode();
+    update_interval: 10s
+  - platform: template
+    name: "Fault"
+    lambda: return hws::bus.faults();
+    update_interval: 10s
+  # The heater's own two timers, by the heater's own clock
+  - platform: template
+    name: "Heater timer 1"
+    lambda: return hws::bus.timer(1);
+    update_interval: 10s
+  - platform: template
+    name: "Heater timer 2"
+    lambda: return hws::bus.timer(2);
+    update_interval: 10s
+  - platform: template
+    name: "Heater bus"
+    entity_category: diagnostic
+    lambda: return hws::bus.status();
+    update_interval: 5s

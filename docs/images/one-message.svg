@@ -1,0 +1,35 @@
+<svg width="1200" height="690" viewBox="0 0 1200 690" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="1200" height="690" rx="18" fill="#2f3a1e"/>
+  <text x="60" y="82" font-family="Georgia, serif" font-size="42" fill="#efe9dc" text-anchor="start">One message, taken apart</text>
+  <text x="60" y="158" font-family="Menlo, Consolas, monospace" font-size="32" fill="#d9cfbd" text-anchor="start">63 10 07 D1 00 5A B4</text>
+  <text x="530" y="156" font-family="Helvetica, Arial, sans-serif" font-size="24" fill="#8a9a5b" text-anchor="start">who it’s for, and how much is coming</text>
+  <text x="120" y="262" font-family="Menlo, Consolas, monospace" font-size="40" fill="#d9cfbd" text-anchor="start">...</text>
+  <text x="1012" y="262" font-family="Menlo, Consolas, monospace" font-size="40" fill="#d9cfbd" text-anchor="start">...</text>
+  <text x="234" y="262" font-family="Menlo, Consolas, monospace" font-size="42" fill="#d9cfbd" text-anchor="middle">00</text>
+  <rect x="291" y="214" width="88" height="66" rx="6" fill="#d9cfbd"/>
+  <text x="335" y="262" font-family="Menlo, Consolas, monospace" font-size="42" fill="#1f1d19" text-anchor="middle" font-weight="bold">6C</text>
+  <path d="M335 280 V312 H120 V344" fill="none" stroke="#d9cfbd" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="436" y="262" font-family="Menlo, Consolas, monospace" font-size="42" fill="#d9cfbd" text-anchor="middle">00</text>
+  <rect x="493" y="214" width="88" height="66" rx="6" fill="#8a9a5b"/>
+  <text x="537" y="262" font-family="Menlo, Consolas, monospace" font-size="42" fill="#1f1d19" text-anchor="middle" font-weight="bold">AA</text>
+  <path d="M537 280 V312 H500 V344" fill="none" stroke="#8a9a5b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="638" y="262" font-family="Menlo, Consolas, monospace" font-size="42" fill="#d9cfbd" text-anchor="middle">00</text>
+  <rect x="695" y="214" width="88" height="66" rx="6" fill="#e07b39"/>
+  <text x="739" y="262" font-family="Menlo, Consolas, monospace" font-size="42" fill="#1f1d19" text-anchor="middle" font-weight="bold">B1</text>
+  <path d="M739 280 V312 H880 V344" fill="none" stroke="#e07b39" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="840" y="262" font-family="Menlo, Consolas, monospace" font-size="42" fill="#d9cfbd" text-anchor="middle">00</text>
+  <text x="941" y="262" font-family="Menlo, Consolas, monospace" font-size="42" fill="#d9cfbd" text-anchor="middle">60</text>
+  <text x="60" y="392" font-family="Menlo, Consolas, monospace" font-size="26" fill="#d9cfbd" text-anchor="start">hex 6C = 108</text>
+  <text x="60" y="464" font-family="Georgia, serif" font-size="66" fill="#d9cfbd" text-anchor="start">24.0 °C</text>
+  <text x="60" y="508" font-family="Helvetica, Arial, sans-serif" font-size="26" fill="#efe9dc" text-anchor="start">the air outside</text>
+  <text x="440" y="392" font-family="Menlo, Consolas, monospace" font-size="26" fill="#d9cfbd" text-anchor="start">hex AA = 170</text>
+  <text x="440" y="464" font-family="Georgia, serif" font-size="66" fill="#8a9a5b" text-anchor="start">55.0 °C</text>
+  <text x="440" y="508" font-family="Helvetica, Arial, sans-serif" font-size="26" fill="#efe9dc" text-anchor="start">bottom of the tank</text>
+  <text x="820" y="392" font-family="Menlo, Consolas, monospace" font-size="26" fill="#d9cfbd" text-anchor="start">hex B1 = 177</text>
+  <text x="820" y="464" font-family="Georgia, serif" font-size="66" fill="#e07b39" text-anchor="start">58.5 °C</text>
+  <text x="820" y="508" font-family="Helvetica, Arial, sans-serif" font-size="26" fill="#efe9dc" text-anchor="start">top of the tank</text>
+  <text x="60" y="588" font-family="Menlo, Consolas, monospace" font-size="28" fill="#efe9dc" text-anchor="start">(number - 60) / 2</text>
+  <text x="382" y="587" font-family="Helvetica, Arial, sans-serif" font-size="24" fill="#8a9a5b" text-anchor="start">turns every number into degrees</text>
+  <text x="60" y="642" font-family="Menlo, Consolas, monospace" font-size="32" fill="#d9cfbd" text-anchor="start">24 FC</text>
+  <text x="182" y="640" font-family="Helvetica, Arial, sans-serif" font-size="24" fill="#8a9a5b" text-anchor="start">a checksum at the end. If it doesn’t add up, the message goes in the bin</text>
+</svg>

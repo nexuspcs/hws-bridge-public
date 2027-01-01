@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1010" width="1500" height="1010" font-family="Helvetica, Arial, sans-serif">
+<rect x="0" y="0" width="1500" height="1010" rx="0" fill="#F5F3EF" stroke="none" stroke-width="1" />
+<text x="40" y="44" font-size="27" fill="#222222" text-anchor="start" font-weight="bold">Prepare two RS485 modules</text>
+<text x="40" y="72" font-size="17" fill="#555" text-anchor="start">One becomes the LISTENER (two small changes). The other stays as it is: the TALKER. Any others are spares.</text>
+<rect x="520" y="120" width="379.5" height="797.5" rx="6" fill="#1F6FB2" stroke="#123F66" stroke-width="2" />
+<rect x="569.5" y="139.25" width="33.0" height="33.0" rx="0" fill="#D8B54A" stroke="#6B5310" stroke-width="1" />
+<text x="533.75" y="213.5" font-size="31.625" fill="#FFF" text-anchor="start" font-weight="bold">VCC</text>
+<rect x="652.0" y="139.25" width="33.0" height="33.0" rx="0" fill="#D8B54A" stroke="#6B5310" stroke-width="1" />
+<text x="668.5" y="213.5" font-size="31.625" fill="#FFF" text-anchor="middle" font-weight="bold">B</text>
+<rect x="734.5" y="139.25" width="33.0" height="33.0" rx="0" fill="#D8B54A" stroke="#6B5310" stroke-width="1" />
+<text x="751.0" y="213.5" font-size="31.625" fill="#FFF" text-anchor="middle" font-weight="bold">A</text>
+<rect x="817.0" y="139.25" width="33.0" height="33.0" rx="0" fill="#D8B54A" stroke="#6B5310" stroke-width="1" />
+<text x="885.75" y="213.5" font-size="31.625" fill="#FFF" text-anchor="end" font-weight="bold">GND</text>
+<rect x="566.75" y="230.0" width="286.0" height="154.0" rx="3" fill="#7FA869" stroke="#3C5A2C" stroke-width="2" />
+<circle cx="627.25" cy="312.5" r="35.75" fill="#D9D9D9" stroke="#444" stroke-width="4.125"/>
+<line x1="605.25" y1="312.5" x2="649.25" y2="312.5" stroke="#444" stroke-width="8.25"/>
+<text x="627.25" y="375.75" font-size="30.25" fill="#17300B" text-anchor="middle" font-weight="bold">B</text>
+<circle cx="792.25" cy="312.5" r="35.75" fill="#D9D9D9" stroke="#444" stroke-width="4.125"/>
+<line x1="770.25" y1="312.5" x2="814.25" y2="312.5" stroke="#444" stroke-width="8.25"/>
+<text x="792.25" y="375.75" font-size="30.25" fill="#17300B" text-anchor="middle" font-weight="bold">A</text>
+<rect x="553.0" y="411.5" width="66.0" height="93.5" rx="0" fill="none" stroke="#E8F0FF" stroke-width="3.3" />
+<rect x="564.0" y="419.75" width="44.0" height="77.0" rx="0" fill="#C9C9C9" stroke="none" stroke-width="1" />
+<rect x="564.0" y="436.25" width="44.0" height="44.0" rx="0" fill="#B08A5A" stroke="none" stroke-width="1" />
+<rect x="635.5" y="411.5" width="66.0" height="93.5" rx="0" fill="none" stroke="#E8F0FF" stroke-width="3.3" />
+<rect x="646.5" y="419.75" width="44.0" height="77.0" rx="0" fill="#C9C9C9" stroke="none" stroke-width="1" />
+<rect x="646.5" y="436.25" width="44.0" height="44.0" rx="0" fill="#1B1B1B" stroke="none" stroke-width="1" />
+<text x="668.5" y="467.875" font-size="22.0" fill="#FFF" text-anchor="middle" font-weight="bold">203</text>
+<rect x="718.0" y="411.5" width="66.0" height="93.5" rx="0" fill="none" stroke="#E8F0FF" stroke-width="3.3" />
+<rect x="729.0" y="419.75" width="44.0" height="77.0" rx="0" fill="#C9C9C9" stroke="none" stroke-width="1" />
+<rect x="729.0" y="436.25" width="44.0" height="44.0" rx="0" fill="#1B1B1B" stroke="none" stroke-width="1" />
+<text x="751.0" y="467.875" font-size="22.0" fill="#FFF" text-anchor="middle" font-weight="bold">203</text>
+<rect x="800.5" y="411.5" width="66.0" height="93.5" rx="0" fill="none" stroke="#E8F0FF" stroke-width="3.3" />
+<rect x="814.25" y="417.0" width="38.5" height="22.0" rx="0" fill="#C9C9C9" stroke="none" stroke-width="1" />
+<rect x="814.25" y="477.5" width="38.5" height="22.0" rx="0" fill="#C9C9C9" stroke="none" stroke-width="1" />
+<rect x="638.25" y="535.25" width="19.25" height="154.0" rx="0" fill="#CFCFCF" stroke="none" stroke-width="1" />
+<rect x="679.5" y="535.25" width="19.25" height="154.0" rx="0" fill="#CFCFCF" stroke="none" stroke-width="1" />
+<rect x="720.75" y="535.25" width="19.25" height="154.0" rx="0" fill="#CFCFCF" stroke="none" stroke-width="1" />
+<rect x="762.0" y="535.25" width="19.25" height="154.0" rx="0" fill="#CFCFCF" stroke="none" stroke-width="1" />
+<rect x="624.5" y="554.5" width="170.5" height="115.5" rx="5.5" fill="#1A1A1A" stroke="none" stroke-width="1" />
+<text x="709.75" y="623.25" font-size="27.5" fill="#BBB" text-anchor="middle">MAX485</text>
+<rect x="553.0" y="708.5" width="66.0" height="82.5" rx="0" fill="none" stroke="#E8F0FF" stroke-width="3.3" />
+<rect x="564.0" y="716.75" width="44.0" height="66.0" rx="0" fill="#C9C9C9" stroke="none" stroke-width="1" />
+<rect x="564.0" y="730.5" width="44.0" height="38.5" rx="0" fill="#1B1B1B" stroke="none" stroke-width="1" />
+<text x="586.0" y="758.0" font-size="20.625" fill="#FFF" text-anchor="middle" font-weight="bold">103</text>
+<rect x="635.5" y="708.5" width="66.0" height="82.5" rx="0" fill="none" stroke="#E8F0FF" stroke-width="3.3" />
+<rect x="646.5" y="716.75" width="44.0" height="66.0" rx="0" fill="#C9C9C9" stroke="none" stroke-width="1" />
+<rect x="646.5" y="730.5" width="44.0" height="38.5" rx="0" fill="#1B1B1B" stroke="none" stroke-width="1" />
+<text x="668.5" y="758.0" font-size="20.625" fill="#FFF" text-anchor="middle" font-weight="bold">103</text>
+<rect x="718.0" y="708.5" width="66.0" height="82.5" rx="0" fill="none" stroke="#E8F0FF" stroke-width="3.3" />
+<rect x="729.0" y="716.75" width="44.0" height="66.0" rx="0" fill="#C9C9C9" stroke="none" stroke-width="1" />
+<rect x="729.0" y="730.5" width="44.0" height="38.5" rx="0" fill="#1B1B1B" stroke="none" stroke-width="1" />
+<text x="751.0" y="758.0" font-size="20.625" fill="#FFF" text-anchor="middle" font-weight="bold">103</text>
+<rect x="800.5" y="708.5" width="66.0" height="82.5" rx="0" fill="none" stroke="#E8F0FF" stroke-width="3.3" />
+<rect x="811.5" y="716.75" width="44.0" height="66.0" rx="0" fill="#C9C9C9" stroke="none" stroke-width="1" />
+<rect x="811.5" y="730.5" width="44.0" height="38.5" rx="0" fill="#1B1B1B" stroke="none" stroke-width="1" />
+<text x="833.5" y="758.0" font-size="20.625" fill="#FFF" text-anchor="middle" font-weight="bold">103</text>
+<rect x="569.5" y="865.25" width="33.0" height="33.0" rx="0" fill="#D8B54A" stroke="#6B5310" stroke-width="1" />
+<text x="586.0" y="851.5" font-size="31.625" fill="#FFF" text-anchor="middle" font-weight="bold">RO</text>
+<rect x="652.0" y="865.25" width="33.0" height="33.0" rx="0" fill="#D8B54A" stroke="#6B5310" stroke-width="1" />
+<text x="668.5" y="851.5" font-size="31.625" fill="#FFF" text-anchor="middle" font-weight="bold">RE</text>
+<rect x="734.5" y="865.25" width="33.0" height="33.0" rx="0" fill="#D8B54A" stroke="#6B5310" stroke-width="1" />
+<text x="751.0" y="851.5" font-size="31.625" fill="#FFF" text-anchor="middle" font-weight="bold">DE</text>
+<rect x="817.0" y="865.25" width="33.0" height="33.0" rx="0" fill="#D8B54A" stroke="#6B5310" stroke-width="1" />
+<text x="833.5" y="851.5" font-size="31.625" fill="#FFF" text-anchor="middle" font-weight="bold">DI</text>
+<rect x="654.75" y="868.0" width="110.0" height="27.5" rx="13.75" fill="#E3E6EA" stroke="#666" stroke-width="3.3" />
+<rect x="577.75" y="507.75" width="264.0" height="44.0" rx="2" fill="#FFF4B0" stroke="#B59B2A" stroke-width="1" />
+<text x="709.75" y="542.125" font-size="34.375" fill="#222222" text-anchor="middle" font-weight="bold">LISTENER</text>
+<ellipse cx="833.5" cy="458.25" rx="46" ry="58" fill="none" stroke="#D62728" stroke-width="5"/>
+<line x1="879.5" y1="458.25" x2="985" y2="398.25" stroke="#D62728" stroke-width="4"/>
+<text x="1000" y="368.25" font-size="18" fill="#1F3A5F" text-anchor="start" font-weight="bold">1. Take this part off</text>
+<text x="1000" y="395.25" font-size="18" fill="#222222" text-anchor="start">It is marked 121 and called R7,</text>
+<text x="1000" y="422.25" font-size="18" fill="#222222" text-anchor="start">beside the green terminal, on the</text>
+<text x="1000" y="449.25" font-size="18" fill="#222222" text-anchor="start">GND side. Blob solder on both ends</text>
+<text x="1000" y="476.25" font-size="18" fill="#222222" text-anchor="start">at once and push it off sideways.</text>
+<ellipse cx="709.75" cy="881.75" rx="74" ry="26" fill="none" stroke="#D62728" stroke-width="5"/>
+<line x1="779.75" y1="891.75" x2="985" y2="875.75" stroke="#D62728" stroke-width="4"/>
+<text x="1000" y="829.75" font-size="18" fill="#1F3A5F" text-anchor="start" font-weight="bold">2. Join RE and DE</text>
+<text x="1000" y="856.75" font-size="18" fill="#222222" text-anchor="start">A blob of solder across just those</text>
+<text x="1000" y="883.75" font-size="18" fill="#222222" text-anchor="start">two pins. Now it can only listen,</text>
+<text x="1000" y="910.75" font-size="18" fill="#222222" text-anchor="start">even if one jumper falls off.</text>
+<text x="1000" y="568.25" font-size="18" fill="#1F3A5F" text-anchor="start" font-weight="bold">3. Tape on a name tag</text>
+<text x="1000" y="595.25" font-size="18" fill="#222222" text-anchor="start">Never mix the two modules up.</text>
+<text x="40" y="150" font-size="18" fill="#1F3A5F" text-anchor="start" font-weight="bold">Meter checks, nothing powered</text>
+<text x="40" y="177" font-size="18" fill="#222222" text-anchor="start">Meter on ohms, probes on the pins.</text>
+<rect x="40" y="205" width="440" height="38" rx="4" fill="#1F3A5F" stroke="none" stroke-width="1" />
+<text x="50" y="230.08" font-size="17" fill="#FFF" text-anchor="start" font-weight="bold">Between</text>
+<text x="200" y="230.08" font-size="17" fill="#FFF" text-anchor="start" font-weight="bold">Before</text>
+<text x="330" y="230.08" font-size="17" fill="#FFF" text-anchor="start" font-weight="bold">After</text>
+<rect x="40" y="243" width="440" height="38" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1" />
+<text x="50" y="268.08" font-size="17" fill="#222222" text-anchor="start" font-weight="bold">A and B</text>
+<text x="200" y="268.08" font-size="17" fill="#222222" text-anchor="start">about 120</text>
+<text x="330" y="268.08" font-size="17" fill="#222222" text-anchor="start">over 10,000</text>
+<rect x="40" y="281" width="440" height="38" rx="0" fill="#EFEBE3" stroke="none" stroke-width="1" />
+<text x="50" y="306.08" font-size="17" fill="#222222" text-anchor="start" font-weight="bold">DE and VCC</text>
+<text x="200" y="306.08" font-size="17" fill="#222222" text-anchor="start">about 10,000</text>
+<text x="330" y="306.08" font-size="17" fill="#222222" text-anchor="start">about 5,000</text>
+<rect x="40" y="319" width="440" height="38" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1" />
+<text x="50" y="344.08" font-size="17" fill="#222222" text-anchor="start" font-weight="bold">RE and DE</text>
+<text x="200" y="344.08" font-size="17" fill="#222222" text-anchor="start">about 20,000</text>
+<text x="330" y="344.08" font-size="17" fill="#222222" text-anchor="start">0 (beep)</text>
+<rect x="40" y="205" width="440" height="152" rx="4" fill="none" stroke="#B9B2A5" stroke-width="1.5" />
+<text x="40" y="391" font-size="17" fill="#222222" text-anchor="start">Do the Before column on all of your</text>
+<text x="40" y="416" font-size="17" fill="#222222" text-anchor="start">modules: it shows which are good.</text>
+<text x="40" y="469" font-size="17" fill="#1F3A5F" text-anchor="start" font-weight="bold">Which screw is A?</text>
+<text x="40" y="494" font-size="17" fill="#222222" text-anchor="start">Meter on beep. The screw on the GND</text>
+<text x="40" y="519" font-size="17" fill="#222222" text-anchor="start">side should beep to the pin marked A,</text>
+<text x="40" y="544" font-size="17" fill="#222222" text-anchor="start">the other one to the pin marked B.</text>
+<text x="40" y="569" font-size="17" fill="#222222" text-anchor="start">If yours is the other way round,</text>
+<text x="40" y="594" font-size="17" fill="#222222" text-anchor="start">follow the beep, not this drawing.</text>
+<text x="40" y="657" font-size="17" fill="#1F3A5F" text-anchor="start" font-weight="bold">The ESP32</text>
+<text x="40" y="682" font-size="17" fill="#222222" text-anchor="start">Solder two rows of 8 header pins to</text>
+<text x="40" y="707" font-size="17" fill="#222222" text-anchor="start">the ESP32, long side down, chip up.</text>
+<text x="40" y="732" font-size="17" fill="#222222" text-anchor="start">Stand them in the breadboard first:</text>
+<text x="40" y="757" font-size="17" fill="#222222" text-anchor="start">it holds them straight.</text>
+</svg>
