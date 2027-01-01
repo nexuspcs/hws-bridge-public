@@ -30,6 +30,16 @@ Heater off at the switchboard before you touch any of its wires. Every time.
 
 **Never plug in USB while the board runs on the heater's 12 volts.** Take the ESP32 out of its sockets first.
 
+## The dashboard
+
+**"No live readings right now."** Look further down the page, on the card called "The board". Next to "Reason" it says what's in the way. If there's no answer, check that `HWS_HOST` in `dashboard/.env` is still the board's address, and that your router lets this computer talk to it on port 6053. The dashboard keeps trying by itself.
+
+**"The key is wrong."** `HWS_API_KEY` in `dashboard/.env` has to be exactly the `api_key` you built the firmware with. Run `docker compose up -d` after you've changed it.
+
+**"The board wants a key", and you flashed the ready-made file.** A Home Assistant on your network has given the board a key of its own. [Why, and what to do](dashboard.md#with-home-assistant-too).
+
+**The times are off by a few hours.** Put your time zone into `TZ` in `dashboard/.env`.
+
 ## The heater
 
 **Its timers fire at the wrong time.** They go by the heater's own clock, and mine loses time. Set the clock on the heater's own display.

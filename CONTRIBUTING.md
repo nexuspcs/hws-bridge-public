@@ -10,15 +10,19 @@ The most useful thing you can bring is another heater. [Tell me](../../issues/ne
 
 ```bash
 tests/run.sh                         # seconds, needs g++ or clang++
-pip install -r requirements.txt
-python3 tests/end_to_end.py          # a few minutes, the whole firmware with a pretend heater
-pip install -r requirements-dev.txt
+pip install -r requirements.txt -r dashboard/requirements.txt -r requirements-dev.txt
+python3 tests/end_to_end.py          # a few minutes: pretend heater, firmware and dashboard
+python3 tests/test_history.py        # seconds, the saved history
+playwright install chromium webkit
+python3 tests/test_page.py           # a minute or two, the page in real browsers
 python3 tests/check_repo.py          # links, photos with hidden data, the changelog
 ```
 
 GitHub runs these and a few more on every pull request, and builds all the firmwares for the real chip.
 
 - **Nothing in here may send anything to a heater.** I won't merge code that does. The README says why.
+- `ruff format` lays out the Python, so you don't have to think about it.
+- Changed how the page looks? `docs/images/screenshots.py` takes the pictures for the docs again.
 - Found a bug? A test that fails without your fix is worth as much as the fix.
 - Keep the words plain. Not everybody who reads them is a programmer.
 

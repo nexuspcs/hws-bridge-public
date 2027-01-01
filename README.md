@@ -10,14 +10,15 @@
 
 <p align="center"><img src="docs/images/board.jpg" width="720" alt="A homemade circuit board on a stone bench. A small black ESP32 board, a blue RS485 module with an orange and a yellow wire, and a power converter with a silver capacitor sit on an orange board full of holes."></p>
 
-The iStore app kept saying "Offline" while the heater was on and hot. It turned out that the heater says everything about itself on the plug its Wi-Fi dongle uses, all the time, to whoever is listening. So I built a board that listens. It's a small ESP32, an RS485 module and [ESPHome](https://esphome.io).
+The iStore app kept saying "Offline" while the heater was on and hot. It turned out that the heater says everything about itself on the plug its Wi-Fi dongle uses, all the time, to whoever is listening. So I built a board that listens, and a page that shows what it hears. The board is a small ESP32 and an RS485 module with [ESPHome](https://esphome.io) on it. The page runs in Docker on a computer at home.
 
-Every 10 seconds it sums up what it heard, in one line of its log. The numbers here are made up.
-
-```
-Good: 4 messages in 10 s. Tank top 58.5, bottom 55.0, air 24.0
-| setpoint 60.0, power on, mode Eco | heat pump off, booster off | faults: None
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.png">
+    <img src="docs/images/dashboard-light.png" width="720" alt="The page on a computer. A drawing of the tank is orange at the top and blue at the bottom, next to its two temperatures. Below it, a graph of the last 24 hours shows each shower as a dip.">
+  </picture>
+  <br><em>The page, with made-up data. Somebody has just had a shower.</em>
+</p>
 
 **Jump to:** [Will it work with yours?](#will-it-work-with-yours) | [Before you start](#before-you-start) | [Get it running](#get-it-running) | [How it works](#how-it-works) | [Credits](#who-worked-it-out-first)
 
@@ -33,7 +34,14 @@ Good: 4 messages in 10 s. Tank top 58.5, bottom 55.0, air 24.0
 | **Fault** | In words, with the heater's own code |
 | **Heater bus** | How the wiring is doing, in plain words |
 
-They're on the board's own page at `http://hws-bridge.local`. It's a normal ESPHome device, so Home Assistant should find it by itself. I haven't tried that, because I use a page of my own.
+[The dashboard](docs/dashboard.md) shows all of it and keeps the history. You can do without it, because the readings are on the board's own page at `http://hws-bridge.local` too. It's a normal ESPHome device, so Home Assistant should find it by itself. I haven't tried that, because I use the dashboard.
+
+Every 10 seconds the board also sums up what it heard, in one line of its log.
+
+```
+Good: 4 messages in 10 s. Tank top 58.5, bottom 55.0, air 24.0
+| setpoint 60.0, power on, mode Eco | heat pump off, booster off | faults: None
+```
 
 **Heater bus** is there for the moment when something you've just soldered doesn't work:
 
@@ -95,9 +103,19 @@ esphome run hws-bridge-listen.yaml        # the one for the heater
 
 **3. Plug it in and look at Heater bus.** After it's switched on, the heater needs the better part of a minute before it says anything useful.
 
+**4. Start the dashboard,** if you want the history and the graph. It needs Docker on a computer that's always on.
+
+```bash
+cd ../dashboard
+cp .env.example .env                      # fill it in
+docker compose up -d --build
+```
+
+Then open that computer's address with `:8095` behind it. You can try the page before you build anything, with a made-up heater. [docs/dashboard.md](docs/dashboard.md) shows how.
+
 ## How it works
 
-![With the dongle, the heater talks to the maker's cloud and the maker's app. With my board, it talks to my board, my server and my page.](docs/images/how-it-fits.svg)
+![With the dongle, the heater talks to the maker's cloud and the maker's app. With my board, the readings go from the heater to the board, the dashboard and the page, and nothing goes back.](docs/images/how-it-fits.svg)
 
 The heater's controller sends three long messages over and over, 9600 baud Modbus on two wires. Each one is 90 numbers with a checksum. The board picks the messages out of whatever else is on the line, checks them and turns the numbers into readings. It never sends anything, and the wiring makes sure of that too.
 
@@ -106,6 +124,15 @@ The heater's controller sends three long messages over and over, 9600 baud Modbu
 Every number I know, and who found it: [docs/messages.md](docs/messages.md).
 
 ## What's in here
+
+| Folder | What's in it |
+|---|---|
+| [`firmware/`](firmware) | What goes on the ESP32 |
+| [`dashboard/`](dashboard) | The page and its history, in Python, with no framework on the page itself |
+| [`docs/`](docs) | [The build](docs/build.md), [the dashboard](docs/dashboard.md), [the messages](docs/messages.md) and [what to do when something isn't right](docs/troubleshooting.md) |
+| [`tests/`](tests) | Everything GitHub runs before a change counts |
+
+There are four firmwares, and they share most of their code.
 
 | In [`firmware/`](firmware) | What it is |
 |---|---|
@@ -118,9 +145,9 @@ Every number I know, and who found it: [docs/messages.md](docs/messages.md).
 | [`hws_selftest.h`](firmware/hws_selftest.h) | The 69 checks |
 | [`secrets.example.yaml`](firmware/secrets.example.yaml) | Copy it to `secrets.yaml` for your own passwords |
 
-[`docs/`](docs) has [the build](docs/build.md), [the messages](docs/messages.md) and [what to do when something isn't right](docs/troubleshooting.md). [`tests/`](tests) has everything GitHub runs before a change counts.
+**What isn't in here:** my own board also turns the heater on and off and sets its timers, and my own page has the buttons for it. I've left that out. A wrong number in the wrong place can change the settings that keep the water safe, and I've only tried it on one heater.
 
-**What isn't in here:** my own board also turns the heater on and off and sets its timers. I've left that code out. A wrong number in the wrong place can change the settings that keep the water safe, and I've only tried it on one heater. My dashboard comes here once it's finished. What's new goes in the [changelog](CHANGELOG.md).
+What's new goes in the [changelog](CHANGELOG.md).
 
 ## Tests
 
@@ -128,7 +155,9 @@ GitHub runs all of this whenever the code changes:
 
 - The line played back bit by bit, with the wires swapped, a lead off, a bad joint and a dongle talking in between
 - A minute of random rubbish, to see whether anything can crash it
-- The whole firmware against a pretend heater, checked the way Home Assistant would read it
+- A pretend heater, the whole firmware and the dashboard together, with the power cut in between
+- The page in Chrome and in Safari's engine, on a computer and on phones, with a mouse and with fingers
+- The history, worked out a second time by a much simpler piece of code and compared
 - All four firmwares built for the real chip, and once a month with the newest ESPHome
 
 A release goes through the same tests first. `tests/run.sh` does the quick ones on your own computer. How to help, and how a release gets made: [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -146,7 +175,7 @@ I didn't find the language, these people did. None of their code is in here, but
 
 Want to keep the dongle and not solder anything? These go through the maker's cloud: [kungbernard](https://github.com/kungbernard/istore-ha), [Phill360](https://github.com/Phill360/istore-ha) and [bakerboy908](https://github.com/bakerboy908/istore-ha) for Home Assistant, and [jc21](https://community.hubitat.com/t/release-istore-hot-water-heat-pump-app-and-driver/166644) for Hubitat.
 
-The firmware stands on [ESPHome](https://esphome.io).
+The firmware stands on [ESPHome](https://esphome.io). The dashboard uses ESPHome's own [Python library](https://github.com/esphome/aioesphomeapi) to read the board, and [FastAPI](https://fastapi.tiangolo.com) for the rest.
 
 ## Who did what
 

@@ -22,17 +22,17 @@
   <rect x="60" y="442" width="246" height="128" rx="10" fill="#3a362f"/>
   <text x="183" y="499" font-family="Helvetica, Arial, sans-serif" font-size="27" fill="#efe9dc" text-anchor="middle" font-weight="bold">The heater</text>
   <text x="183" y="535" font-family="Helvetica, Arial, sans-serif" font-size="23" fill="#efe9dc" text-anchor="middle">five wire plug</text>
-  <path d="M309 506.0 h26 M316 499.0 l-7 7 l7 7 M328 499.0 l7 7 l-7 7" fill="none" stroke="#a59d8c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M309 506.0 h26 M328 499.0 l7 7 l-7 7" fill="none" stroke="#a59d8c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
   <rect x="338" y="442" width="246" height="128" rx="10" fill="#8a9a5b"/>
   <text x="461" y="499" font-family="Helvetica, Arial, sans-serif" font-size="27" fill="#1f1d19" text-anchor="middle" font-weight="bold">My board</text>
   <text x="461" y="535" font-family="Helvetica, Arial, sans-serif" font-size="23" fill="#1f1d19" text-anchor="middle">ESP32 and RS485</text>
-  <path d="M587 506.0 h26 M594 499.0 l-7 7 l7 7 M606 499.0 l7 7 l-7 7" fill="none" stroke="#a59d8c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M587 506.0 h26 M606 499.0 l7 7 l-7 7" fill="none" stroke="#a59d8c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
   <rect x="616" y="442" width="246" height="128" rx="10" fill="#8a9a5b"/>
-  <text x="739" y="499" font-family="Helvetica, Arial, sans-serif" font-size="27" fill="#1f1d19" text-anchor="middle" font-weight="bold">My server</text>
-  <text x="739" y="535" font-family="Helvetica, Arial, sans-serif" font-size="23" fill="#1f1d19" text-anchor="middle">history and timers</text>
-  <path d="M865 506.0 h26 M872 499.0 l-7 7 l7 7 M884 499.0 l7 7 l-7 7" fill="none" stroke="#a59d8c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="739" y="499" font-family="Helvetica, Arial, sans-serif" font-size="27" fill="#1f1d19" text-anchor="middle" font-weight="bold">The dashboard</text>
+  <text x="739" y="535" font-family="Helvetica, Arial, sans-serif" font-size="23" fill="#1f1d19" text-anchor="middle">keeps the history</text>
+  <path d="M865 506.0 h26 M884 499.0 l7 7 l-7 7" fill="none" stroke="#a59d8c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
   <rect x="894" y="442" width="246" height="128" rx="10" fill="#8a9a5b"/>
-  <text x="1017" y="499" font-family="Helvetica, Arial, sans-serif" font-size="27" fill="#1f1d19" text-anchor="middle" font-weight="bold">My page</text>
+  <text x="1017" y="499" font-family="Helvetica, Arial, sans-serif" font-size="27" fill="#1f1d19" text-anchor="middle" font-weight="bold">The page</text>
   <text x="1017" y="535" font-family="Helvetica, Arial, sans-serif" font-size="23" fill="#1f1d19" text-anchor="middle">phone or computer</text>
   <text x="1140" y="608" font-family="Helvetica, Arial, sans-serif" font-size="23" fill="#8a9a5b" text-anchor="end">Nobody else in between</text>
 </svg>
