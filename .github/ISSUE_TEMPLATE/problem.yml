@@ -11,7 +11,7 @@ body:
     id: version
     attributes:
       label: Which version?
-      description: The release, or the commit you built it from. ESPHome's own version is on the board's page and on the dashboard.
+      description: The release, or the commit you built it from. The dashboard and the board's page also show ESPHome's.
   - type: textarea
     id: log
     attributes:
