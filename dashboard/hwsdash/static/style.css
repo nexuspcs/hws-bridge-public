@@ -344,9 +344,9 @@ thead th { position: sticky; top: 0; background: var(--surface); color: var(--in
   background: var(--wash); border-radius: .75rem; font-size: 1.0625rem;
 }
 .read-time { grid-column: 1 / -1; color: var(--ink-2); }
-.read { grid-column: 1; display: flex; align-items: center; gap: .5rem; white-space: nowrap; }
+.read { grid-column: 1; display: flex; align-items: center; gap: .5rem; }      /* with a very wide font, "Heat pump" takes two lines */
 .read.right { grid-column: 2; }
-.read strong { margin-left: auto; font-variant-numeric: tabular-nums; }
+.read strong { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .read .lk { width: 1rem; height: .1875rem; border-radius: .125rem; flex: none; }
 .read .lk.dash { border: 0; background: repeating-linear-gradient(90deg, var(--ink-2) 0 .25rem, transparent .25rem .375rem); }
 .phone #chart-svg { height: 20rem; }
