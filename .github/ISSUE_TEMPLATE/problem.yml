@@ -1,0 +1,20 @@
+name: Something's wrong
+description: The firmware, a drawing or the docs
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Which version?
+      description: The release, or the commit you built it from. ESPHome's own version is on the board's page.
+  - type: textarea
+    id: log
+    attributes:
+      label: The log around it
+      description: Please take out anything private, and don't post one recorded with the maker's dongle plugged in.
+      render: text

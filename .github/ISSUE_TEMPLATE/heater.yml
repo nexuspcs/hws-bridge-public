@@ -1,0 +1,45 @@
+name: Does it work with your heater?
+description: It works, it half works, or it says something else. All three help.
+title: "Heater: "
+body:
+  - type: input
+    id: heater
+    attributes:
+      label: Which heater is it?
+      description: Maker, size and model. Please leave out the serial number.
+      placeholder: iStore 180 L
+    validations:
+      required: true
+  - type: dropdown
+    id: bus
+    attributes:
+      label: What does "Heater bus" say?
+      description: Give it two minutes after you switch the heater on.
+      options:
+        - Good
+        - Quiet
+        - Swapped
+        - Stuck low
+        - Garbled
+        - It keeps changing
+    validations:
+      required: true
+  - type: textarea
+    id: match
+    attributes:
+      label: Do the readings match the heater's own display?
+      description: The temperature, the timers and the mode. Say which ones don't.
+  - type: textarea
+    id: log
+    attributes:
+      label: Ten minutes of the log
+      description: Only needed if it isn't "Good", or if something doesn't match.
+      render: text
+  - type: checkboxes
+    id: dongle
+    attributes:
+      label: The maker's dongle
+      description: Its own key for the maker's cloud can end up in a log.
+      options:
+        - label: It was unplugged while I recorded this, or there's no log here
+          required: true

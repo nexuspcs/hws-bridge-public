@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Talk to other owners
+    url: https://community.home-assistant.io/t/implementation-of-aqua-temp-controller/230400
+    about: The Home Assistant thread where most of this was worked out
